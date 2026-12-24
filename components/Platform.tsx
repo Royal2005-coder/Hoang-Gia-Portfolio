@@ -3,15 +3,20 @@ import { Reveal } from "./Reveal";
 import { SectionHead } from "./SectionHead";
 import { RemotionPlayer } from "./RemotionPlayer";
 import { GitOpsPipeline, GITOPS_DURATION } from "@/remotion/compositions/GitOpsPipeline";
+import { VeluraShowreel, VELURA_DURATION } from "@/remotion/compositions/VeluraShowreel";
 
 /** Linear data-flow diagram: nodes on a hairline, packets travelling by SMIL. */
 function DataFlow() {
   return (
-    <div className="flow" role="img" aria-label="DataOps flow: Kafka to Iceberg to Trino and dbt to Airflow to Superset">
+    <div
+      className="flow"
+      role="img"
+      aria-label="DataOps flow: Strimzi Kafka to Apache Iceberg to Trino and dbt to Airflow to Superset 5.0"
+    >
       <svg className="flow-line" viewBox="0 0 1000 8" preserveAspectRatio="none" aria-hidden="true">
-        <line x1="0" y1="4" x2="1000" y2="4" stroke="rgba(216,213,207,0.28)" strokeWidth="1" />
+        <line x1="0" y1="4" x2="1000" y2="4" stroke="rgba(15, 23, 42, 0.22)" strokeWidth="1" />
         {[0, 1, 2].map((i) => (
-          <circle key={i} r="3.5" cy="4" fill="#B5CB79">
+          <circle key={i} r="3.5" cy="4" fill="#1D4ED8">
             <animateMotion
               dur="7s"
               begin={`${i * 2.3}s`}
@@ -33,7 +38,15 @@ function DataFlow() {
   );
 }
 
-function Block({ block, withPipeline }: { block: PlatformBlock; withPipeline?: boolean }) {
+function Block({
+  block,
+  withPipeline,
+  withShowreel,
+}: {
+  block: PlatformBlock;
+  withPipeline?: boolean;
+  withShowreel?: boolean;
+}) {
   return (
     <Reveal as="article" className="platform-block">
       <h3 className="platform-block-title">{block.title}</h3>
@@ -45,6 +58,15 @@ function Block({ block, withPipeline }: { block: PlatformBlock; withPipeline?: b
           durationInFrames={GITOPS_DURATION}
           className="player-frame platform-player"
           label="Animated CI/CD pipeline: local gate, MR gate, Kaniko, Trivy, Crane, Flux, production tag"
+        />
+      )}
+
+      {withShowreel && (
+        <RemotionPlayer
+          component={VeluraShowreel}
+          durationInFrames={VELURA_DURATION}
+          className="player-frame platform-player"
+          label="Velura showreel: AI Stylist, RAG semantic search, Virtual Try-On"
         />
       )}
 
@@ -70,15 +92,14 @@ export function Platform() {
     <section className="section" id="platform" aria-labelledby="platform-heading">
       <div className="wrap">
         <SectionHead
-          number="04"
-          kicker="Platform & infrastructure"
+          kicker="Platform & Infrastructure"
           title="The platform underneath"
-          lead="Case studies in running other people's systems safely: multi-tenant GitOps at BA-AILab, and supply-chain-hardened delivery for Velura."
+          lead="Case studies in running production systems safely: multi-tenant GitOps at BA-AILab, and supply-chain-hardened delivery for Velura."
           headingId="platform-heading"
         />
         <div className="platform-list">
           <Block block={multiTenant} withPipeline />
-          <Block block={veluraDevops} />
+          <Block block={veluraDevops} withShowreel />
         </div>
       </div>
     </section>

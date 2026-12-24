@@ -5,13 +5,15 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Edges, Html } from "@react-three/drei";
 import * as THREE from "three";
 import { SNOISE_GLSL } from "../noiseGlsl";
+import { scrollState } from "../SmoothScroll";
 
-/* Living Intelligence Engine — an infinite data-stream field flowing under
-   Medallion layers (Bronze → Silver → Gold) that feed a rotating neural
-   intelligence core. Illustrative motion only: not live telemetry. */
+/* Living Intelligence Engine - White architectural 3D coordinate grid
+   flowing under translucent Medallion layers (Bronze -> Silver -> Gold)
+   that feed a cobalt neural inference core and dark-slate serving ring. */
 
-const ACCENT = "#b5cb79";
-const PAPER = "#f5f3ef";
+const ACCENT = "#1D4ED8";
+const INK = "#0F172A";
+const SLATE = "#475569";
 
 type LayerDef = {
   name: string;
@@ -22,9 +24,9 @@ type LayerDef = {
 };
 
 const LAYERS: LayerDef[] = [
-  { name: "BRONZE", sub: "raw ingestion", color: "#b8875c", y: -1.5, size: 3.4 },
-  { name: "SILVER", sub: "modelled · tested", color: "#c3c8cf", y: -0.6, size: 3.1 },
-  { name: "GOLD", sub: "served marts", color: "#d9c27a", y: 0.3, size: 2.8 },
+  { name: "BRONZE", sub: "raw ingestion", color: "#9A5B25", y: -1.5, size: 3.4 },
+  { name: "SILVER", sub: "modelled · tested", color: "#475569", y: -0.6, size: 3.1 },
+  { name: "GOLD", sub: "served marts", color: "#A16207", y: 0.3, size: 2.8 },
 ];
 
 const CORE_Y = 1.55;
@@ -36,7 +38,7 @@ function seeded(i: number): number {
   return n - Math.floor(n);
 }
 
-/* ---------- infinite data stream field (GPU points, shader waves) ---------- */
+/* ---------- architectural data stream field (GPU points, NormalBlending) ---------- */
 
 const STREAM_VERTEX = /* glsl */ `
   uniform float uTime;
@@ -60,23 +62,18 @@ const STREAM_VERTEX = /* glsl */ `
   void main() {
     vec3 p = position;
     float t = uTime;
-    /* Curl-noise swirl across the terrain plane, matching the page
-       background's material so hero and stream read as one surface. */
     vec2 flow = curl(p.xz, t);
-    p.xz += flow * 0.35;
+    p.xz += flow * 0.32;
     float swell = snoise(vec3(p.x * 0.09, p.z * 0.09, t * 0.05));
     float chop = snoise(vec3(p.x * 0.3 + 17.0, p.z * 0.3, t * 0.11));
-    float wave = swell * 0.34 + chop * 0.1
-               + sin((p.x + p.z) * 0.28 + t * 0.55 + aRand * 3.0) * 0.05;
-    /* Cursor: points near the pointer ripple, part gently across the
-       plane and light up — the same gesture as the page background,
-       kept a touch subtler inside the hero frame. */
+    float wave = swell * 0.32 + chop * 0.09
+               + sin((p.x + p.z) * 0.28 + t * 0.55 + aRand * 3.0) * 0.04;
     float d = distance(p.xz, uMouse);
     float infl = exp(-d * d * 0.22);
-    float ripple = infl * sin(d * 2.6 - t * 4.2) * 0.26;
+    float ripple = infl * sin(d * 2.6 - t * 4.2) * 0.24;
     vec2 away = d > 0.001 ? normalize(p.xz - uMouse) : vec2(0.0);
-    p.xz += away * infl * 0.34;
-    p.y += wave + ripple + infl * 0.14;
+    p.xz += away * infl * 0.32;
+    p.y += wave + ripple + infl * 0.12;
     vH = clamp(0.5 + (wave + ripple) * 1.5, 0.0, 1.0);
     vGlow = infl;
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
@@ -94,11 +91,10 @@ const STREAM_FRAGMENT = /* glsl */ `
   varying float vGlow;
   void main() {
     vec2 uv = gl_PointCoord - 0.5;
-    /* Crisp grain, matching the page background's harder falloff. */
-    float alpha = smoothstep(0.5, 0.26, length(uv));
+    float alpha = smoothstep(0.5, 0.24, length(uv));
     vec3 col = mix(uColorLow, uColorHigh, vH);
-    col = mix(col, uColorHigh * 1.2, vGlow * 0.5);
-    gl_FragColor = vec4(col, alpha * vFade * (0.58 + vGlow * 0.3));
+    col = mix(col, uColorHigh, vGlow * 0.65);
+    gl_FragColor = vec4(col, alpha * vFade * (0.42 + vGlow * 0.38));
   }
 `;
 
@@ -107,8 +103,8 @@ function DataStreamField({ hiDensity }: { hiDensity: boolean }) {
   const mouse = useRef(new THREE.Vector2(0, 0));
 
   const { geometry, material } = useMemo(() => {
-    const cols = hiDensity ? 140 : 84;
-    const rows = hiDensity ? 80 : 48;
+    const cols = hiDensity ? 130 : 80;
+    const rows = hiDensity ? 74 : 46;
     const width = 18;
     const depth = 12;
     const count = cols * rows;
@@ -133,14 +129,14 @@ function DataStreamField({ hiDensity }: { hiDensity: boolean }) {
       uniforms: {
         uTime: { value: 0 },
         uMouse: { value: new THREE.Vector2(0, 0) },
-        uSize: { value: 26 },
+        uSize: { value: 24 },
         uPixelRatio: { value: 1 },
-        uColorLow: { value: new THREE.Color("#5d6b52") },
+        uColorLow: { value: new THREE.Color("#94A3B8") },
         uColorHigh: { value: new THREE.Color(ACCENT) },
       },
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
     });
     return { geometry: geo, material: mat };
   }, [hiDensity]);
@@ -158,17 +154,24 @@ function DataStreamField({ hiDensity }: { hiDensity: boolean }) {
   });
 
   return (
-    <points
-      ref={pointsRef}
-      geometry={geometry}
-      material={material}
-      position={[0, -2.85, 0]}
-      frustumCulled={false}
-    />
+    <group position={[0, -2.85, 0]}>
+      <gridHelper
+        args={[18, 24, "#94A3B8", "#CBD5E1"]}
+        position={[0, -0.15, 0]}
+        material-transparent
+        material-opacity={0.42}
+      />
+      <points
+        ref={pointsRef}
+        geometry={geometry}
+        material={material}
+        frustumCulled={false}
+      />
+    </group>
   );
 }
 
-/* ---------- neural intelligence core (rotating sphere mesh) ---------- */
+/* ---------- neural intelligence core (rotating cobalt sphere mesh) ---------- */
 
 const CORE_NODES = 52;
 const PULSE_COUNT = 14;
@@ -215,6 +218,8 @@ function NeuralCore({ explodeRef }: { explodeRef: React.RefObject<number> }) {
   const pulses = useRef<THREE.InstancedMesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const color = useMemo(() => new THREE.Color(), []);
+  const slateColor = useMemo(() => new THREE.Color(SLATE), []);
+  const cobaltColor = useMemo(() => new THREE.Color(ACCENT), []);
 
   const wireGeometry = useMemo(
     () => new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(CORE_RADIUS, 2)),
@@ -246,10 +251,10 @@ function NeuralCore({ explodeRef }: { explodeRef: React.RefObject<number> }) {
       CORE_POINTS.forEach((p, i) => {
         dummy.position.copy(p);
         const pulse = Math.pow(0.5 + 0.5 * Math.sin(t * 2.0 + i * 1.37), 3);
-        dummy.scale.setScalar(0.8 + 0.7 * pulse);
+        dummy.scale.setScalar(0.8 + 0.65 * pulse);
         dummy.updateMatrix();
         nodes.current!.setMatrixAt(i, dummy.matrix);
-        color.set(ACCENT).multiplyScalar(0.5 + 0.55 * pulse);
+        color.copy(slateColor).lerp(cobaltColor, pulse);
         nodes.current!.setColorAt(i, color);
       });
       nodes.current.instanceMatrix.needsUpdate = true;
@@ -262,7 +267,7 @@ function NeuralCore({ explodeRef }: { explodeRef: React.RefObject<number> }) {
         const b = CORE_POINTS[edge[1]];
         const f = (t * 0.6 + i / PULSE_COUNT) % 1;
         dummy.position.lerpVectors(a, b, f);
-        dummy.scale.setScalar(0.7 + 0.6 * Math.sin(f * Math.PI));
+        dummy.scale.setScalar(0.75 + 0.65 * Math.sin(f * Math.PI));
         dummy.updateMatrix();
         pulses.current.setMatrixAt(i, dummy.matrix);
       }
@@ -274,22 +279,22 @@ function NeuralCore({ explodeRef }: { explodeRef: React.RefObject<number> }) {
     <group ref={group} position={[0, CORE_Y, 0]}>
       <group ref={spinner}>
         <lineSegments geometry={wireGeometry}>
-          <lineBasicMaterial color="#93a97e" transparent opacity={0.22} />
+          <lineBasicMaterial color="#64748B" transparent opacity={0.28} />
         </lineSegments>
         <lineSegments geometry={edgeGeometry}>
-          <lineBasicMaterial color="#8a9a6a" transparent opacity={0.45} />
+          <lineBasicMaterial color={ACCENT} transparent opacity={0.45} />
         </lineSegments>
         <mesh>
           <icosahedronGeometry args={[0.3, 1]} />
-          <meshBasicMaterial color={ACCENT} transparent opacity={0.16} wireframe />
+          <meshBasicMaterial color={ACCENT} transparent opacity={0.24} wireframe />
         </mesh>
         <instancedMesh ref={nodes} args={[undefined, undefined, CORE_POINTS.length]}>
           <sphereGeometry args={[0.042, 14, 14]} />
           <meshBasicMaterial toneMapped={false} />
         </instancedMesh>
         <instancedMesh ref={pulses} args={[undefined, undefined, PULSE_COUNT]}>
-          <sphereGeometry args={[0.032, 12, 12]} />
-          <meshBasicMaterial color="#eef6d2" toneMapped={false} />
+          <sphereGeometry args={[0.034, 12, 12]} />
+          <meshBasicMaterial color={ACCENT} toneMapped={false} />
         </instancedMesh>
       </group>
       <Html position={[0, 1.22, 0]} center zIndexRange={[10, 0]} wrapperClass="engine-label-wrap">
@@ -299,7 +304,7 @@ function NeuralCore({ explodeRef }: { explodeRef: React.RefObject<number> }) {
   );
 }
 
-/* ---------- medallion slabs ---------- */
+/* ---------- frosted medallion slabs ---------- */
 
 function Slab({
   layer,
@@ -325,10 +330,10 @@ function Slab({
         <boxGeometry args={[layer.size, 0.16, layer.size]} />
         <meshStandardMaterial
           color={layer.color}
-          metalness={0.65}
-          roughness={0.38}
+          metalness={0.18}
+          roughness={0.25}
           transparent
-          opacity={0.92}
+          opacity={0.18}
         />
         <Edges color={layer.color} />
       </mesh>
@@ -336,7 +341,7 @@ function Slab({
         args={[layer.size, 8, layer.color, layer.color]}
         position={[0, 0.09, 0]}
         material-transparent
-        material-opacity={0.2}
+        material-opacity={0.32}
       />
       <Html
         position={[0, 0.2, layer.size / 2 + 0.1]}
@@ -353,7 +358,7 @@ function Slab({
   );
 }
 
-/* ---------- serving ring ---------- */
+/* ---------- dark-slate & cobalt serving cubes ---------- */
 
 function ServingRing({ explodeRef }: { explodeRef: React.RefObject<number> }) {
   const group = useRef<THREE.Group>(null);
@@ -371,11 +376,13 @@ function ServingRing({ explodeRef }: { explodeRef: React.RefObject<number> }) {
     <group ref={group} position={[0, CORE_Y, 0]}>
       {Array.from({ length: COUNT }, (_, i) => {
         const a = (i / COUNT) * Math.PI * 2;
+        const isCobalt = i % 2 === 0;
+        const cubeColor = isCobalt ? ACCENT : INK;
         return (
           <mesh key={i} position={[Math.cos(a) * RADIUS, 0, Math.sin(a) * RADIUS]}>
-            <boxGeometry args={[0.14, 0.14, 0.14]} />
-            <meshStandardMaterial color={PAPER} metalness={0.4} roughness={0.4} />
-            <Edges color={PAPER} />
+            <boxGeometry args={[0.15, 0.15, 0.15]} />
+            <meshStandardMaterial color={cubeColor} metalness={0.2} roughness={0.35} />
+            <Edges color={cubeColor} />
           </mesh>
         );
       })}
@@ -386,11 +393,11 @@ function ServingRing({ explodeRef }: { explodeRef: React.RefObject<number> }) {
   );
 }
 
-/* ---------- rising data particles ---------- */
+/* ---------- rising multi-lane data particles (NormalBlending) ---------- */
 
-const C_BRONZE = new THREE.Color("#d9a06b");
-const C_SILVER = new THREE.Color("#d7dbe0");
-const C_GOLD = new THREE.Color("#ecd28a");
+const C_BRONZE = new THREE.Color("#9A5B25");
+const C_SILVER = new THREE.Color("#475569");
+const C_GOLD = new THREE.Color("#A16207");
 const C_ACCENT = new THREE.Color(ACCENT);
 const tmpColor = new THREE.Color();
 
@@ -406,10 +413,10 @@ function DataParticles({ count }: { count: number }) {
   const seeds = useMemo(() => {
     const arr = new Float32Array(count * 4);
     for (let i = 0; i < count; i++) {
-      arr[i * 4] = seeded(i * 4); // phase
-      arr[i * 4 + 1] = 0.5 + seeded(i * 4 + 1) * 0.7; // speed
-      arr[i * 4 + 2] = (seeded(i * 4 + 2) - 0.5) * 3.0; // lane x
-      arr[i * 4 + 3] = (seeded(i * 4 + 3) - 0.5) * 3.0; // lane z
+      arr[i * 4] = seeded(i * 4);
+      arr[i * 4 + 1] = 0.5 + seeded(i * 4 + 1) * 0.7;
+      arr[i * 4 + 2] = (seeded(i * 4 + 2) - 0.5) * 3.0;
+      arr[i * 4 + 3] = (seeded(i * 4 + 3) - 0.5) * 3.0;
     }
     return arr;
   }, [count]);
@@ -434,7 +441,6 @@ function DataParticles({ count }: { count: number }) {
       const laneZ = seeds[i * 4 + 3];
       const f = (phase + t * 0.045 * speed) % 1;
       const y = Y0 + f * (Y1 - Y0);
-      // funnel toward the core as particles rise, then fan out to the ring
       const funnel = THREE.MathUtils.clamp((y + 1.4) / 2.9, 0, 1);
       const spread = 1 - funnel * 0.82;
       let x = laneX * spread + Math.sin(t * 1.4 + i) * 0.05;
@@ -460,22 +466,26 @@ function DataParticles({ count }: { count: number }) {
         size={0.055}
         vertexColors
         transparent
-        opacity={0.85}
+        opacity={0.78}
         depthWrite={false}
-        blending={THREE.AdditiveBlending}
+        blending={THREE.NormalBlending}
         sizeAttenuation
       />
     </points>
   );
 }
 
-/* ---------- camera rig: parallax + scroll explode ---------- */
+/* ---------- camera rig: parallax + shared scroll explode ---------- */
 
 function Rig({ explodeRef }: { explodeRef: React.RefObject<number> }) {
-  const { camera, pointer } = useThree();
+  const { camera, pointer, size } = useThree();
   const target = useRef(new THREE.Vector3());
   useFrame(() => {
-    const scrollF = THREE.MathUtils.clamp(window.scrollY / (window.innerHeight * 0.85), 0, 1);
+    const scrollF = THREE.MathUtils.clamp(
+      scrollState.scrollY / Math.max(1, size.height * 0.95),
+      0,
+      1,
+    );
     explodeRef.current = THREE.MathUtils.lerp(explodeRef.current ?? 0, scrollF, 0.06);
     target.current.set(5.4 + pointer.x * 0.9, 3.2 + pointer.y * 0.6, 6.6);
     camera.position.lerp(target.current, 0.045);
@@ -502,9 +512,9 @@ export default function EngineScene({
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       style={{ background: "transparent" }}
     >
-      <ambientLight intensity={0.75} />
-      <directionalLight position={[6, 9, 4]} intensity={1.6} />
-      <pointLight position={[0, CORE_Y + 0.4, 0]} intensity={14} color={ACCENT} distance={7} />
+      <ambientLight intensity={1.0} />
+      <directionalLight position={[6, 9, 4]} intensity={1.3} />
+      <pointLight position={[0, CORE_Y + 0.4, 0]} intensity={8} color={ACCENT} distance={7} />
       <DataStreamField hiDensity={particleCount > 600} />
       {LAYERS.map((layer, i) => (
         <Slab key={layer.name} layer={layer} index={i} explodeRef={explodeRef} />

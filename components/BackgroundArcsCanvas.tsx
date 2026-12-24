@@ -1,20 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { subscribeScroll } from "./SmoothScroll";
 
-/* Attention-arc motif for the full-page background: a handful of faint
-   curved links drifting between points in the data stream, echoing how
-   attention connects tokens. Colour follows the same scroll journey as
-   the WebGL stream (Bronze → Silver → Gold → Accent). Decorative only;
-   renders nothing under reduced motion. */
+/* Attention-arc motif for the full-page white background: crisp slate and
+   cobalt curved links drifting between points in the data grid.
+   Subscribes to shared Lenis/ScrollTrigger state (no global scroll polling). */
 
 type RGB = [number, number, number];
 
 const STOPS: { at: number; rgb: RGB }[] = [
-  { at: 0, rgb: [184, 135, 92] }, // bronze
-  { at: 0.45, rgb: [195, 200, 207] }, // silver
-  { at: 0.75, rgb: [217, 194, 122] }, // gold
-  { at: 1, rgb: [181, 203, 121] }, // accent
+  { at: 0, rgb: [154, 91, 37] }, // bronze #9A5B25
+  { at: 0.45, rgb: [71, 85, 105] }, // slate #475569
+  { at: 0.75, rgb: [161, 98, 7] }, // gold #A16207
+  { at: 1, rgb: [29, 78, 216] }, // cobalt #1D4ED8
 ];
 
 function smoothstep(a: number, b: number, x: number): number {
@@ -54,9 +53,6 @@ type Arc = {
 };
 
 function buildArcs(count: number): Arc[] {
-  /* v10: arcs are biased to the lower two-thirds of the screen so they
-     drift over the perspective terrain instead of floating in the dark
-     sky above the horizon. */
   return Array.from({ length: count }, (_, i) => ({
     ax: 0.06 + rand(i * 7 + 1) * 0.88,
     ay: 0.3 + rand(i * 7 + 2) * 0.64,
@@ -73,9 +69,6 @@ function buildArcs(count: number): Arc[] {
 
 export default function BackgroundArcsCanvas() {
   const hostRef = useRef<HTMLDivElement | null>(null);
-  // Only ever rendered client-side (dynamic ssr:false in BackgroundStream),
-  // so the capability check can run in the initializer — same pattern as
-  // BackgroundStreamCanvas.
   const [enabled] = useState(() => {
     if (typeof window === "undefined") return false;
     return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -112,6 +105,11 @@ export default function BackgroundArcsCanvas() {
     };
     window.addEventListener("resize", onResize);
 
+    let targetScroll = 0;
+    const unsubscribe = subscribeScroll((state) => {
+      targetScroll = state.progress;
+    });
+
     let raf = 0;
     let running = true;
     let smoothScroll = 0;
@@ -122,10 +120,7 @@ export default function BackgroundArcsCanvas() {
       raf = requestAnimationFrame(tick);
       const t = (now - start) / 1000;
 
-      const doc = document.documentElement;
-      const range = Math.max(1, doc.scrollHeight - window.innerHeight);
-      const progress = Math.min(1, Math.max(0, window.scrollY / range));
-      smoothScroll += (progress - smoothScroll) * 0.05;
+      smoothScroll += (targetScroll - smoothScroll) * 0.05;
       const [r, g, b] = journeyColor(smoothScroll);
 
       ctx.clearRect(0, 0, w, h);
@@ -149,22 +144,20 @@ export default function BackgroundArcsCanvas() {
         ctx.quadraticCurveTo(cx, cy, bx, by);
         ctx.stroke();
 
-        /* Endpoint nodes. */
         ctx.fillStyle = `rgba(${r | 0}, ${g | 0}, ${b | 0}, 0.24)`;
         ctx.beginPath();
         ctx.arc(ax, ay, 1.6, 0, Math.PI * 2);
         ctx.arc(bx, by, 1.6, 0, Math.PI * 2);
         ctx.fill();
 
-        /* Pulse travelling along the arc. */
         const s = (t * 0.045 * arc.speed + arc.pulseOff) % 1;
         const u = 1 - s;
         const px = u * u * ax + 2 * u * s * cx + s * s * bx;
         const py = u * u * ay + 2 * u * s * cy + s * s * by;
         const fade = Math.sin(s * Math.PI);
-        ctx.fillStyle = `rgba(${r | 0}, ${g | 0}, ${b | 0}, ${0.48 * fade})`;
+        ctx.fillStyle = `rgba(${r | 0}, ${g | 0}, ${b | 0}, ${0.42 * fade})`;
         ctx.beginPath();
-        ctx.arc(px, py, 2.4, 0, Math.PI * 2);
+        ctx.arc(px, py, 2.3, 0, Math.PI * 2);
         ctx.fill();
       }
     };
@@ -184,6 +177,7 @@ export default function BackgroundArcsCanvas() {
     return () => {
       running = false;
       cancelAnimationFrame(raf);
+      unsubscribe();
       window.clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);

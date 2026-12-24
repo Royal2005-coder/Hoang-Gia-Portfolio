@@ -9,21 +9,20 @@ import {
   useVideoConfig,
 } from "remotion";
 
-const OBSIDIAN = "#101010";
-const PANEL = "#141414";
-const PAPER = "#F5F3EF";
-const MUTED = "#858585";
-const ACCENT = "#B5CB79";
-const AMBER = "#D9B36C";
-const CLAY = "#C96F5A";
-const HAIRLINE = "rgba(216,213,207,0.24)";
+const BG = "#F8FAFC";
+const PANEL = "#FFFFFF";
+const INK = "#0F172A";
+const MUTED = "#475569";
+const ACCENT = "#1D4ED8";
+const AMBER = "#B45309";
+const ALERT = "#B91C1C";
+const HAIRLINE = "rgba(15,23,42,0.14)";
 
 const displayFont = "var(--font-display), 'Space Grotesk', sans-serif";
-const bodyFont = "var(--font-body), 'Inter Tight', sans-serif";
+const bodyFont = "var(--font-body), 'Plus Jakarta Sans', sans-serif";
 
 export const GRAFANA_DURATION = 300;
 
-/** Deterministic pseudo-signal: layered sines, no randomness. */
 const signal = (t: number, a: number, b: number, c: number) =>
   0.5 + 0.28 * Math.sin(t * a) + 0.16 * Math.sin(t * b + 1.7) + 0.08 * Math.sin(t * c + 0.4);
 
@@ -61,14 +60,14 @@ const LineChart: React.FC<{
           stroke={HAIRLINE}
           strokeWidth={1}
           strokeDasharray="3 6"
-          opacity={0.5}
+          opacity={0.7}
         />
       ))}
       {fillFirst && (
         <polygon
           points={`${pad},${height - pad} ${paths[0]} ${width - pad},${height - pad}`}
           fill={series[0].color}
-          opacity={0.14}
+          opacity={0.12}
         />
       )}
       {paths.map((d, i) => (
@@ -103,8 +102,8 @@ const Bars: React.FC<{ width: number; height: number; frame: number }> = ({ widt
             y={height - h}
             width={bw - 6}
             height={h}
-            fill={hot ? CLAY : ACCENT}
-            opacity={hot ? 0.9 : 0.55}
+            fill={hot ? ALERT : ACCENT}
+            opacity={hot ? 0.85 : 0.6}
           />
         );
       })}
@@ -149,6 +148,7 @@ const Panel: React.FC<{
           letterSpacing: "0.18em",
           color: MUTED,
           marginBottom: 14,
+          fontWeight: 600,
         }}
       >
         {title}
@@ -158,7 +158,7 @@ const Panel: React.FC<{
   );
 };
 
-const Stat: React.FC<{ label: string; value: string; color?: string }> = ({ label, value, color = PAPER }) => (
+const Stat: React.FC<{ label: string; value: string; color?: string }> = ({ label, value, color = INK }) => (
   <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
     <div style={{ fontFamily: bodyFont, fontSize: 18, letterSpacing: "0.16em", color: MUTED }}>{label}</div>
     <div style={{ fontFamily: displayFont, fontSize: 52, fontWeight: 600, color, lineHeight: 1 }}>{value}</div>
@@ -175,7 +175,7 @@ const LOG_LINES = [
   "velura-api   POST /api/orders 201 · 88ms · idempotency hit",
   "vmalert      alert resolved · HighErrorRate · velura ns",
   "keycloak     token issued · realm=ba-ailab · user=svc-agent",
-  "trivy        scan clean · digest sha256:7be1… · 0 HIGH fixable",
+  "trivy        scan clean · digest sha256:7be1... · 0 HIGH fixable",
 ];
 
 const LogStream: React.FC<{ frame: number }> = ({ frame }) => {
@@ -197,13 +197,16 @@ const LogStream: React.FC<{ frame: number }> = ({ frame }) => {
                 height: lineH,
                 fontFamily: bodyFont,
                 fontSize: 20,
-                color: i === 0 ? PAPER : MUTED,
+                color: i === 0 ? INK : MUTED,
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
               }}
             >
-              <span style={{ color: ACCENT }}>23:{mins}:{(shift * 7 + i * 13) % 60 < 10 ? "0" : ""}{(shift * 7 + i * 13) % 60}</span>
+              <span style={{ color: ACCENT, fontWeight: 600 }}>
+                23:{mins}:{(shift * 7 + i * 13) % 60 < 10 ? "0" : ""}
+                {(shift * 7 + i * 13) % 60}
+              </span>
               {"  "}
               {LOG_LINES[idx]}
             </div>
@@ -229,14 +232,13 @@ export const GrafanaDashboard: React.FC = () => {
   const cost = (12.4 + frame * 0.011).toFixed(2);
   const tokens = (412000 + frame * 913).toLocaleString("en-US");
 
-  const M = 120; // margin
+  const M = 120;
   const GAP = 24;
   const W = 1920 - M * 2;
   const colW = (W - GAP * 2) / 3;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: OBSIDIAN, opacity: loopFade }}>
-      {/* header */}
+    <AbsoluteFill style={{ backgroundColor: BG, opacity: loopFade }}>
       <div
         style={{
           position: "absolute",
@@ -250,15 +252,15 @@ export const GrafanaDashboard: React.FC = () => {
         }}
       >
         <div>
-          <div style={{ fontFamily: bodyFont, fontSize: 24, letterSpacing: "0.34em", color: MUTED }}>
-            OBSERVABILITY — GRAFANA 11.6.5
+          <div style={{ fontFamily: bodyFont, fontSize: 24, letterSpacing: "0.34em", color: ACCENT, fontWeight: 600 }}>
+            OBSERVABILITY · GRAFANA 11.6.5
           </div>
           <div
             style={{
               fontFamily: displayFont,
               fontSize: 58,
               fontWeight: 600,
-              color: PAPER,
+              color: INK,
               marginTop: 14,
               letterSpacing: "-0.01em",
             }}
@@ -272,8 +274,7 @@ export const GrafanaDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* row 1 */}
-      <Panel x={M} y={268} w={colW * 2 + GAP} h={300} title="CPU / GPU UTILIZATION — K3S NODES" delay={16}>
+      <Panel x={M} y={268} w={colW * 2 + GAP} h={300} title="CPU / GPU UTILIZATION · K3S NODES" delay={16}>
         <LineChart
           width={colW * 2 + GAP - 48}
           height={196}
@@ -284,16 +285,18 @@ export const GrafanaDashboard: React.FC = () => {
           ]}
         />
         <div style={{ display: "flex", gap: 28, marginTop: 10, fontFamily: bodyFont, fontSize: 19, color: MUTED }}>
-          <span>
-            <span style={{ color: ACCENT }}>—</span> cpu · ailab-hyperion
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <span style={{ width: 14, height: 3, background: ACCENT, display: "inline-block" }} />
+            cpu · ailab-hyperion
           </span>
-          <span>
-            <span style={{ color: AMBER }}>—</span> gpu · RTX 5880 Ada
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+            <span style={{ width: 14, height: 3, background: AMBER, display: "inline-block" }} />
+            gpu · RTX 5880 Ada
           </span>
         </div>
       </Panel>
 
-      <Panel x={M + colW * 2 + GAP * 2} y={268} w={colW} h={300} title="AI GATEWAY — LITELLM" delay={28}>
+      <Panel x={M + colW * 2 + GAP * 2} y={268} w={colW} h={300} title="AI GATEWAY · LITELLM" delay={28}>
         <div style={{ display: "flex", flexDirection: "column", gap: 26, paddingTop: 6 }}>
           <Stat label="REQUESTS / MIN" value={String(rpm)} color={ACCENT} />
           <Stat label="TOKENS TODAY" value={tokens} />
@@ -301,14 +304,13 @@ export const GrafanaDashboard: React.FC = () => {
         </div>
       </Panel>
 
-      {/* row 2 */}
       <Panel x={M} y={592} w={colW} h={264} title="REQUEST RATE" delay={40}>
         <LineChart
           width={colW - 48}
           height={172}
           frame={frame}
           fillFirst
-          series={[{ color: PAPER, a: 0.23, b: 0.61, c: 1.31, base: 0.5, amp: 0.65 }]}
+          series={[{ color: INK, a: 0.23, b: 0.61, c: 1.31, base: 0.5, amp: 0.65 }]}
         />
       </Panel>
 
@@ -316,7 +318,7 @@ export const GrafanaDashboard: React.FC = () => {
         <Bars width={colW - 48} height={172} frame={frame} />
       </Panel>
 
-      <Panel x={M + colW * 2 + GAP * 2} y={592} w={colW} h={264} title="LATENCY P95 — MS" delay={64}>
+      <Panel x={M + colW * 2 + GAP * 2} y={592} w={colW} h={264} title="LATENCY P95 · MS" delay={64}>
         <LineChart
           width={colW - 48}
           height={172}
@@ -325,8 +327,7 @@ export const GrafanaDashboard: React.FC = () => {
         />
       </Panel>
 
-      {/* logs */}
-      <Panel x={M} y={880} w={W} h={128} title="LOGS — GRAFANA ALLOY → LOKI" delay={76}>
+      <Panel x={M} y={880} w={W} h={128} title="LOGS · GRAFANA ALLOY -> LOKI" delay={76}>
         <LogStream frame={frame} />
       </Panel>
     </AbsoluteFill>

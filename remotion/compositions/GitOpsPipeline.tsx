@@ -9,14 +9,15 @@ import {
   useVideoConfig,
 } from "remotion";
 
-const OBSIDIAN = "#101010";
-const PAPER = "#F5F3EF";
-const MUTED = "#858585";
-const ACCENT = "#B5CB79";
-const HAIRLINE = "rgba(216,213,207,0.28)";
+const BG = "#F8FAFC";
+const SURFACE = "#FFFFFF";
+const INK = "#0F172A";
+const MUTED = "#475569";
+const ACCENT = "#1D4ED8";
+const HAIRLINE = "rgba(15,23,42,0.16)";
 
 const displayFont = "var(--font-display), 'Space Grotesk', sans-serif";
-const bodyFont = "var(--font-body), 'Inter Tight', sans-serif";
+const bodyFont = "var(--font-body), 'Plus Jakarta Sans', sans-serif";
 
 export const GITOPS_DURATION = 300;
 
@@ -59,8 +60,8 @@ const StageBox: React.FC<{ stage: Stage; x: number }> = ({ stage, x }) => {
         top: ROW_Y,
         width: BOX_W,
         height: BOX_H,
-        border: `1px solid ${stage.accent ? ACCENT : HAIRLINE}`,
-        background: "#161616",
+        border: `1.5px solid ${stage.accent ? ACCENT : HAIRLINE}`,
+        background: stage.accent ? ACCENT : SURFACE,
         opacity: p,
         transform: `translateY(${interpolate(p, [0, 1], [22, 0])}px)`,
         padding: "22px 20px",
@@ -76,7 +77,7 @@ const StageBox: React.FC<{ stage: Stage; x: number }> = ({ stage, x }) => {
             fontSize: 25,
             fontWeight: 600,
             letterSpacing: "0.04em",
-            color: stage.accent ? ACCENT : PAPER,
+            color: stage.accent ? "#FFFFFF" : INK,
             lineHeight: 1.15,
           }}
         >
@@ -87,8 +88,8 @@ const StageBox: React.FC<{ stage: Stage; x: number }> = ({ stage, x }) => {
             width: 26,
             height: 26,
             borderRadius: "50%",
-            border: `1px solid ${passed > 0 ? ACCENT : HAIRLINE}`,
-            color: ACCENT,
+            border: `1.5px solid ${stage.accent ? "#FFFFFF" : passed > 0 ? ACCENT : HAIRLINE}`,
+            color: stage.accent ? "#FFFFFF" : ACCENT,
             fontSize: 16,
             display: "flex",
             alignItems: "center",
@@ -100,7 +101,15 @@ const StageBox: React.FC<{ stage: Stage; x: number }> = ({ stage, x }) => {
           ✓
         </div>
       </div>
-      <div style={{ fontFamily: bodyFont, fontSize: 19, color: MUTED, marginTop: 12, lineHeight: 1.4 }}>
+      <div
+        style={{
+          fontFamily: bodyFont,
+          fontSize: 19,
+          color: stage.accent ? "rgba(255,255,255,0.88)" : MUTED,
+          marginTop: 12,
+          lineHeight: 1.4,
+        }}
+      >
         {stage.sub}
       </div>
     </div>
@@ -132,7 +141,7 @@ const Connector: React.FC<{ fromX: number; start: number }> = ({ fromX, start })
           left: x1,
           top: y,
           width: (x2 - x1) * lineP,
-          height: 1,
+          height: 1.5,
           background: HAIRLINE,
         }}
       />
@@ -173,17 +182,25 @@ export const GitOpsPipeline: React.FC = () => {
   const fluxX = START_X + 5 * (BOX_W + GAP);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: OBSIDIAN, opacity: loopFade }}>
+    <AbsoluteFill style={{ backgroundColor: BG, opacity: loopFade }}>
       <div style={{ position: "absolute", left: 120, top: 110, opacity: titleP }}>
-        <div style={{ fontFamily: bodyFont, fontSize: 24, letterSpacing: "0.34em", color: MUTED }}>
-          SHARED CI/CD — GITLAB RUNNERS ON K8S
+        <div
+          style={{
+            fontFamily: bodyFont,
+            fontSize: 24,
+            letterSpacing: "0.34em",
+            color: ACCENT,
+            fontWeight: 600,
+          }}
+        >
+          SHARED CI/CD · GITLAB RUNNERS ON K8S
         </div>
         <div
           style={{
             fontFamily: displayFont,
             fontSize: 64,
             fontWeight: 600,
-            color: PAPER,
+            color: INK,
             marginTop: 18,
             letterSpacing: "-0.01em",
           }}
@@ -199,13 +216,12 @@ export const GitOpsPipeline: React.FC = () => {
         <StageBox key={stage.label} stage={stage} x={START_X + i * (BOX_W + GAP)} />
       ))}
 
-      {/* staging branch under Flux */}
       <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0, opacity: branchP }}>
         <path
           d={`M ${fluxX + BOX_W / 2} ${ROW_Y + BOX_H} L ${fluxX + BOX_W / 2} ${ROW_Y + BOX_H + 64}`}
           fill="none"
           stroke={ACCENT}
-          strokeWidth={1.5}
+          strokeWidth={1.8}
           strokeDasharray="6 6"
         />
       </svg>
@@ -218,6 +234,7 @@ export const GitOpsPipeline: React.FC = () => {
           textAlign: "center",
           fontFamily: bodyFont,
           fontSize: 20,
+          fontWeight: 600,
           color: ACCENT,
           opacity: branchP,
         }}

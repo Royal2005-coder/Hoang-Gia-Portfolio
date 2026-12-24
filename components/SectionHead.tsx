@@ -8,7 +8,6 @@ import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 type SectionHeadProps = {
-  number: string;
   kicker: string;
   title: string;
   lead?: string;
@@ -16,10 +15,10 @@ type SectionHeadProps = {
 };
 
 /**
- * Shared section header: numbered kicker, display title, an accent rule
- * that draws itself once on entry, and an optional lead paragraph.
+ * Shared section header: unnumbered editorial kicker, display title,
+ * an accent rule that draws itself once on entry, and an optional lead.
  */
-export function SectionHead({ number, kicker, title, lead, headingId }: SectionHeadProps) {
+export function SectionHead({ kicker, title, lead, headingId }: SectionHeadProps) {
   const ref = useRef<HTMLDivElement | null>(null);
 
   useGSAP(
@@ -54,9 +53,7 @@ export function SectionHead({ number, kicker, title, lead, headingId }: SectionH
 
   return (
     <div className="section-head" ref={ref}>
-      <span className="section-kicker">
-        {number} — {kicker}
-      </span>
+      <span className="section-kicker">{kicker}</span>
       <h2 className="section-title" id={headingId} data-section-title>
         {title}
       </h2>
