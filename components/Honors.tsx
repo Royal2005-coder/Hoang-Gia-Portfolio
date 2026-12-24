@@ -7,7 +7,6 @@ export function Honors() {
     <section className="section" id="honors" aria-labelledby="honors-heading">
       <div className="wrap">
         <SectionHead
-          number="07"
           kicker="Credentials"
           title="Certifications & honors"
           headingId="honors-heading"
@@ -18,7 +17,7 @@ export function Honors() {
             <h3 className="honors-block-title">Certifications</h3>
             <ul className="credential-list">
               {certifications.map((cert) => (
-                <li key={cert.name}>
+                <li key={cert.name} className="credential-card">
                   <span className="credential-name">{cert.name}</span>
                   <span className="credential-meta">
                     {cert.issuer} · {cert.year}
@@ -32,7 +31,7 @@ export function Honors() {
             <h3 className="honors-block-title">Honors &amp; research</h3>
             <ul className="credential-list">
               {honors.map((honor) => (
-                <li key={`${honor.name}-${honor.detail}`}>
+                <li key={`${honor.name}-${honor.detail}`} className="credential-card">
                   <span className="credential-name">{honor.name}</span>
                   <span className="credential-meta">
                     {honor.detail} · {honor.year}
@@ -44,10 +43,10 @@ export function Honors() {
         </div>
 
         <Reveal className="skills-block">
-          <h3 className="honors-block-title">Skills</h3>
-          <div className="skills-grid">
+          <h3 className="honors-block-title">Technical Stack</h3>
+          <div className="skills-rows">
             {skillGroups.map((group) => (
-              <div key={group.title} className="skill-group">
+              <div key={group.title} className="skill-row">
                 <h4 className="skill-group-title">{group.title}</h4>
                 <ul className="tag-list">
                   {group.items.map((item) => (

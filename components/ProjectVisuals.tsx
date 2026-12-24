@@ -3,13 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ProjectVisualKind } from "@/content/data";
 
-/* Project diagrams (v9) — one small animated system diagram per Selected
-   Work project, drawn as inline SVG in the site's hairline + mono-label
-   language. Motion is CSS keyframes only (dash flow, grow, pulse, draw);
-   animations run solely while the figure is on screen (`.is-live`) and
-   freeze to a complete static diagram under prefers-reduced-motion.
-   Every label and figure comes from the project copy in content/data.ts;
-   bar widths and gauge positions are illustrative shape, not new data. */
+/* Project diagrams: inline SVG system diagrams in hairline + mono-label
+   language. Motion is CSS keyframes only and runs solely while on screen. */
 
 const CAPTIONS: Record<ProjectVisualKind, { title: string; label: string }> = {
   skyops: {
@@ -20,7 +15,7 @@ const CAPTIONS: Record<ProjectVisualKind, { title: string; label: string }> = {
   formailab: {
     title: "Adaptive Engine v2.0 · LimeScript AST",
     label:
-      "Diagram: an adaptive question tree — each answer branches to the next question, and the path is scored by the LimeScript AST engine. 120+ question test bank.",
+      "Diagram: an adaptive question tree where each answer branches to the next question, scored by the LimeScript AST engine across a 120+ question test bank.",
   },
   hr: {
     title: "Attrition pipeline · RF + drift monitoring",
@@ -35,12 +30,12 @@ const CAPTIONS: Record<ProjectVisualKind, { title: string; label: string }> = {
   social: {
     title: "Social listening · PhoBERT NLP",
     label:
-      "Diagram: TikTok and Facebook records from Phúc Long, Highlands and Katinat are cleaned to ML-ready Grade A+, classified by PhoBERT sentiment — 28,218 records, 0 integrity errors.",
+      "Diagram: TikTok and Facebook records from Phúc Long, Highlands and Katinat are cleaned to ML-ready Grade A+, classified by PhoBERT sentiment across 28,218 records with 0 integrity errors.",
   },
   harness: {
     title: "Engineering harness · adversarial loop",
     label:
-      "Diagram: the Oh My Anti loop — plan, build, Elephant-Goldfish adversarial review, fix — cycling continuously on Harness squared and Spec Kit.",
+      "Diagram: the Oh My Anti loop of plan, build, Elephant-Goldfish adversarial review, and fix cycling continuously on Harness squared and Spec Kit.",
   },
   humanoid: {
     title: "Walker S2 · Isaac Sim 5.1",
@@ -49,9 +44,6 @@ const CAPTIONS: Record<ProjectVisualKind, { title: string; label: string }> = {
   },
 };
 
-/* Count-up for SVG <text>: final value is rendered server-side (visible
-   without JS); when the figure first becomes live it counts from zero.
-   Reduced motion jumps straight to the final value. */
 function useCountUp(target: number, decimals: number, active: boolean) {
   const ref = useRef<SVGTextElement | null>(null);
   useEffect(() => {
@@ -83,62 +75,54 @@ function useCountUp(target: number, decimals: number, active: boolean) {
 
 const delay = (s: number): CSSProperties => ({ animationDelay: `${s}s` });
 
-/* ---------- 02 · SkyOps — Kimball star schema ---------- */
-
 function SkyOpsVisual() {
   return (
     <svg viewBox="0 0 560 340" className="pv-svg" aria-hidden="true">
       <text x="280" y="30" textAnchor="middle" className="pv-label">
-        3M US FLIGHT RECORDS · 2019–2023
+        3M US FLIGHT RECORDS · 2019-2023
       </text>
 
-      {/* dimensions */}
       <g>
-        <rect x="40" y="58" width="124" height="34" className="pv-box" />
-        <text x="102" y="79" textAnchor="middle" className="pv-label-strong">DimAirport</text>
-        <rect x="396" y="58" width="124" height="34" className="pv-box" />
-        <text x="458" y="79" textAnchor="middle" className="pv-label-strong">DimDate</text>
-        <rect x="40" y="238" width="124" height="34" className="pv-box" />
-        <text x="102" y="259" textAnchor="middle" className="pv-label-strong">DimAirline</text>
-        <rect x="396" y="238" width="124" height="34" className="pv-box" />
-        <text x="458" y="259" textAnchor="middle" className="pv-label-strong">DimAircraft</text>
+        <rect x="34" y="58" width="132" height="36" className="pv-box" />
+        <text x="100" y="80" textAnchor="middle" className="pv-label-strong">DimAirport</text>
+        <rect x="394" y="58" width="132" height="36" className="pv-box" />
+        <text x="460" y="80" textAnchor="middle" className="pv-label-strong">DimDate</text>
+        <rect x="34" y="236" width="132" height="36" className="pv-box" />
+        <text x="100" y="258" textAnchor="middle" className="pv-label-strong">DimAirline</text>
+        <rect x="394" y="236" width="132" height="36" className="pv-box" />
+        <text x="460" y="258" textAnchor="middle" className="pv-label-strong">DimAircraft</text>
       </g>
 
-      {/* joins: dims → facts */}
-      <path d="M164 75 L215 132" className="pv-line pv-flow" />
-      <path d="M396 75 L345 132" className="pv-line pv-flow" style={delay(0.3)} />
-      <path d="M164 255 L215 198" className="pv-line pv-flow" style={delay(0.6)} />
-      <path d="M396 255 L345 198" className="pv-line pv-flow" style={delay(0.9)} />
-      <path d="M164 92 L215 205" className="pv-line pv-line-faint" />
-      <path d="M396 92 L345 205" className="pv-line pv-line-faint" />
+      <path d="M166 76 L212 132" className="pv-line pv-flow" />
+      <path d="M394 76 L348 132" className="pv-line pv-flow" style={delay(0.3)} />
+      <path d="M166 254 L212 198" className="pv-line pv-flow" style={delay(0.6)} />
+      <path d="M394 254 L348 198" className="pv-line pv-flow" style={delay(0.9)} />
+      <path d="M166 94 L212 205" className="pv-line pv-line-faint" />
+      <path d="M394 94 L348 205" className="pv-line pv-line-faint" />
 
-      {/* facts */}
-      <rect x="215" y="118" width="130" height="42" className="pv-box pv-box-accent" />
-      <text x="280" y="137" textAnchor="middle" className="pv-label-strong">FactFlight</text>
-      <text x="280" y="152" textAnchor="middle" className="pv-label">FACT · GRAIN: FLIGHT</text>
-      <rect x="215" y="178" width="130" height="42" className="pv-box pv-box-accent" />
+      <rect x="212" y="114" width="136" height="46" className="pv-box pv-box-accent" />
+      <text x="280" y="135" textAnchor="middle" className="pv-label-strong">FactFlight</text>
+      <text x="280" y="151" textAnchor="middle" className="pv-label">GRAIN: FLIGHT</text>
+      <rect x="212" y="176" width="136" height="46" className="pv-box pv-box-accent" />
       <text x="280" y="197" textAnchor="middle" className="pv-label-strong">FactDelay</text>
-      <text x="280" y="212" textAnchor="middle" className="pv-label">FACT · DELAY MINUTES</text>
+      <text x="280" y="213" textAnchor="middle" className="pv-label">DELAY MINUTES</text>
 
-      {/* serving */}
-      <path d="M280 220 L280 272" className="pv-line pv-flow" style={delay(0.2)} />
+      <path d="M280 222 L280 272" className="pv-line pv-flow" style={delay(0.2)} />
       <path d="M274 264 L280 274 L286 264" className="pv-line pv-line-accent" />
-      <rect x="168" y="274" width="224" height="32" className="pv-box" />
-      <text x="280" y="294" textAnchor="middle" className="pv-label-strong">
+      <rect x="150" y="274" width="260" height="34" className="pv-box" />
+      <text x="280" y="295" textAnchor="middle" className="pv-label-strong">
         Power BI · ML delay prediction
       </text>
 
-      <text x="40" y="326" className="pv-label pv-label-accent">
-        validate_handoff.py → 0 drift · 8 marts
+      <text x="34" y="328" className="pv-label pv-label-accent">
+        validate_handoff.py: 0 drift · 8 marts
       </text>
-      <text x="520" y="326" textAnchor="end" className="pv-label">
+      <text x="526" y="328" textAnchor="end" className="pv-label">
         K3s · Flux CD
       </text>
     </svg>
   );
 }
-
-/* ---------- 04 · FormaiLab — adaptive question tree ---------- */
 
 function FormaiLabVisual() {
   const node = (x: number, y: number, label: string, active = false, d = 0) => (
@@ -151,9 +135,8 @@ function FormaiLabVisual() {
   return (
     <svg viewBox="0 0 560 340" className="pv-svg" aria-hidden="true">
       <text x="40" y="30" className="pv-label">120+ QUESTION TEST BANK</text>
-      <text x="520" y="30" textAnchor="end" className="pv-label">NEXT QUESTION = f(ANSWER)</text>
+      <text x="520" y="30" textAnchor="end" className="pv-label">NEXT = f(ANSWER)</text>
 
-      {/* branches */}
       <path d="M280 59 L186 100" className="pv-line pv-flow" />
       <path d="M280 59 L374 100" className="pv-line pv-line-faint" />
       <path d="M186 129 L126 168" className="pv-line pv-line-faint" />
@@ -172,18 +155,15 @@ function FormaiLabVisual() {
       {node(314, 180, "Q6")}
       {node(434, 180, "Q7")}
 
-      {/* scoring */}
       <rect x="166" y="252" width="228" height="46" className="pv-box pv-box-accent" />
       <text x="280" y="272" textAnchor="middle" className="pv-label-strong">LimeScript AST scoring</text>
-      <text x="280" y="288" textAnchor="middle" className="pv-label">score = Σ wᵢ · aᵢ</text>
-      <rect x="396" y="262" width="86" height="6" className="pv-bar-track" />
-      <rect x="396" y="262" width="64" height="6" className="pv-bar pv-grow" style={delay(1.2)} />
-      <text x="396" y="284" className="pv-label pv-label-accent">PATH SCORE</text>
+      <text x="280" y="288" textAnchor="middle" className="pv-label">score = sum(wi * ai)</text>
+      <rect x="406" y="262" width="86" height="6" className="pv-bar-track" />
+      <rect x="406" y="262" width="64" height="6" className="pv-bar pv-grow" style={delay(1.2)} />
+      <text x="406" y="284" className="pv-label pv-label-accent">PATH SCORE</text>
     </svg>
   );
 }
-
-/* ---------- 05 · HR Analytics — RF pipeline + gauge ---------- */
 
 function HrVisual({ active }: { active: boolean }) {
   const accuracyRef = useCountUp(85.2, 1, active);
@@ -195,7 +175,6 @@ function HrVisual({ active }: { active: boolean }) {
   ];
   return (
     <svg viewBox="0 0 560 340" className="pv-svg" aria-hidden="true">
-      {/* features */}
       <text x="40" y="52" className="pv-label">FEATURE STORE · MinIO S3</text>
       {features.map(([name, w], i) => (
         <g key={name}>
@@ -212,7 +191,6 @@ function HrVisual({ active }: { active: boolean }) {
         </g>
       ))}
 
-      {/* model */}
       <path d="M176 150 L212 150" className="pv-line pv-flow" />
       <rect x="212" y="98" width="128" height="104" className="pv-box pv-box-accent" />
       <text x="276" y="124" textAnchor="middle" className="pv-label-strong">Random Forest</text>
@@ -228,7 +206,6 @@ function HrVisual({ active }: { active: boolean }) {
       </g>
       <text x="276" y="190" textAnchor="middle" className="pv-label">FastAPI · K3s</text>
 
-      {/* gauge */}
       <path d="M340 150 L380 150" className="pv-line pv-flow" style={delay(0.3)} />
       <path d="M396 168 A52 52 0 0 1 500 168" className="pv-gauge-track" />
       <path d="M396 168 A52 52 0 0 1 500 168" className="pv-gauge-arc" pathLength={100} />
@@ -243,7 +220,6 @@ function HrVisual({ active }: { active: boolean }) {
       <text x="448" y="214" textAnchor="middle" className="pv-label">MODEL ACCURACY</text>
       <text x="448" y="230" textAnchor="middle" className="pv-label">SUB-100MS SERVING</text>
 
-      {/* drift strip */}
       <text x="40" y="278" className="pv-label">DRIFT · PSI / KS-TEST</text>
       <line x1="40" y1="292" x2="520" y2="292" className="pv-line pv-line-dashed" />
       <text x="520" y="286" textAnchor="end" className="pv-label">THRESHOLD</text>
@@ -256,8 +232,6 @@ function HrVisual({ active }: { active: boolean }) {
     </svg>
   );
 }
-
-/* ---------- 06 · Medallion warehouse — layers + schema tests ---------- */
 
 function MedallionVisual() {
   const layers = [
@@ -272,7 +246,6 @@ function MedallionVisual() {
           <rect x="48" y={layer.y} width="288" height="56" className={`pv-slab ${layer.cls}`} />
           <text x="68" y={layer.y + 26} className="pv-label-strong">{layer.name}</text>
           <text x="68" y={layer.y + 44} className="pv-label">{layer.sub}</text>
-          {/* schema-test check */}
           <circle cx="316" cy={layer.y + 28} r="11" className="pv-check-ring" />
           <path
             d={`M310 ${layer.y + 28} L314.5 ${layer.y + 33} L322 ${layer.y + 23}`}
@@ -291,7 +264,6 @@ function MedallionVisual() {
       <text x="348" y="84" className="pv-label">SCHEMA TESTS</text>
       <text x="348" y="100" className="pv-label">AT EVERY LAYER</text>
 
-      {/* outputs */}
       <path d="M336 172 L388 172" className="pv-line pv-flow" style={delay(0.2)} />
       <rect x="388" y="140" width="132" height="64" className="pv-box" />
       <text x="454" y="160" textAnchor="middle" className="pv-label-strong">Streamlit</text>
@@ -311,8 +283,6 @@ function MedallionVisual() {
   );
 }
 
-/* ---------- 07 · Social Listening — sources → PhoBERT → sentiment ---------- */
-
 function SocialVisual({ active }: { active: boolean }) {
   const recordsRef = useCountUp(28218, 0, active);
   const sentiments: [string, number][] = [
@@ -322,32 +292,28 @@ function SocialVisual({ active }: { active: boolean }) {
   ];
   return (
     <svg viewBox="0 0 560 340" className="pv-svg" aria-hidden="true">
-      {/* sources */}
       <rect x="40" y="66" width="104" height="36" className="pv-box" />
       <text x="92" y="89" textAnchor="middle" className="pv-label-strong">TikTok</text>
       <rect x="40" y="150" width="104" height="36" className="pv-box" />
       <text x="92" y="173" textAnchor="middle" className="pv-label-strong">Facebook</text>
       <text x="40" y="216" className="pv-label">PHÚC LONG · HIGHLANDS</text>
-      <text x="40" y="232" className="pv-label">KATINAT — 3 COMPETITORS</text>
+      <text x="40" y="232" className="pv-label">KATINAT · 3 COMPETITORS</text>
 
       <path d="M144 84 L196 116" className="pv-line pv-flow" />
       <path d="M144 168 L196 140" className="pv-line pv-flow" style={delay(0.4)} />
 
-      {/* clean */}
       <rect x="196" y="104" width="104" height="48" className="pv-box" />
       <text x="248" y="126" textAnchor="middle" className="pv-label-strong">Clean</text>
       <text x="248" y="142" textAnchor="middle" className="pv-label">GRADE A+</text>
 
       <path d="M300 128 L340 128" className="pv-line pv-flow" style={delay(0.2)} />
 
-      {/* PhoBERT */}
       <rect x="340" y="104" width="96" height="48" className="pv-box pv-box-accent" />
       <text x="388" y="126" textAnchor="middle" className="pv-label-strong">PhoBERT</text>
       <text x="388" y="142" textAnchor="middle" className="pv-label">SENTIMENT</text>
 
       <path d="M436 128 L452 128" className="pv-line pv-flow" style={delay(0.5)} />
 
-      {/* sentiment bars */}
       {sentiments.map(([name, w], i) => (
         <g key={name}>
           <text x="452" y={92 + i * 36} className="pv-label">{name}</text>
@@ -356,7 +322,6 @@ function SocialVisual({ active }: { active: boolean }) {
         </g>
       ))}
 
-      {/* counter */}
       <line x1="40" y1="258" x2="520" y2="258" className="pv-line" />
       <text x="40" y="302" className="pv-value pv-value-lg">
         <tspan ref={recordsRef}>28,218</tspan>
@@ -367,8 +332,6 @@ function SocialVisual({ active }: { active: boolean }) {
     </svg>
   );
 }
-
-/* ---------- 08 · Oh My Anti — adversarial loop ---------- */
 
 function HarnessVisual() {
   const steps = [
@@ -382,7 +345,6 @@ function HarnessVisual() {
       <circle cx="280" cy="170" r="104" className="pv-loop-track" />
       <circle cx="280" cy="170" r="104" className="pv-loop-ring" pathLength={100} />
 
-      {/* direction ticks */}
       <path d="M372 104 L384 96 L380 110" className="pv-line pv-line-accent" />
       <path d="M188 236 L176 244 L180 230" className="pv-line pv-line-accent" />
 
@@ -409,7 +371,7 @@ function HarnessVisual() {
 
       <text x="280" y="158" textAnchor="middle" className="pv-label-strong">Harness²</text>
       <text x="280" y="176" textAnchor="middle" className="pv-label">SPEC KIT</text>
-      <text x="280" y="192" textAnchor="middle" className="pv-label">ELEPHANT–GOLDFISH</text>
+      <text x="280" y="192" textAnchor="middle" className="pv-label">ELEPHANT-GOLDFISH</text>
 
       <text x="280" y="326" textAnchor="middle" className="pv-label pv-label-accent">
         ADVERSARIAL REVIEW BUILT INTO THE LOOP
@@ -418,28 +380,23 @@ function HarnessVisual() {
   );
 }
 
-/* ---------- 09 · HRC2026 — Walker S2 humanoid ---------- */
-
 function HumanoidVisual() {
   const joints: [number, number, number][] = [
-    // x, y, delay
-    [280, 92, 0], // neck
-    [252, 108, 0.3], [308, 108, 0.3], // shoulders
-    [238, 140, 0.6], [322, 140, 0.6], // elbows
-    [232, 172, 0.9], [328, 172, 0.9], // wrists
-    [262, 168, 1.2], [298, 168, 1.2], // hips
-    [252, 216, 1.5], [308, 216, 1.5], // knees
-    [248, 262, 1.8], [312, 262, 1.8], // ankles
+    [280, 92, 0],
+    [252, 108, 0.3], [308, 108, 0.3],
+    [238, 140, 0.6], [322, 140, 0.6],
+    [232, 172, 0.9], [328, 172, 0.9],
+    [262, 168, 1.2], [298, 168, 1.2],
+    [252, 216, 1.5], [308, 216, 1.5],
+    [248, 262, 1.8], [312, 262, 1.8],
   ];
   return (
     <svg viewBox="0 0 560 340" className="pv-svg" aria-hidden="true">
-      {/* viewport frame */}
       <rect x="150" y="24" width="260" height="268" className="pv-viewport" />
       <path d="M150 44 L150 24 L170 24 M390 24 L410 24 L410 44 M410 272 L410 292 L390 292 M170 292 L150 292 L150 272" className="pv-line pv-line-accent" />
       <text x="162" y="44" className="pv-label">ISAAC SIM 5.1</text>
       <text x="398" y="44" textAnchor="end" className="pv-label pv-label-accent">● REC</text>
 
-      {/* skeleton */}
       <g className="pv-skeleton">
         <circle cx="280" cy="70" r="15" className="pv-head" />
         <path d="M280 85 L280 168" />
@@ -454,7 +411,6 @@ function HumanoidVisual() {
         <circle key={i} cx={x} cy={y} r="4" className="pv-joint" style={delay(d)} />
       ))}
 
-      {/* ground + sensors */}
       <line x1="168" y1="270" x2="392" y2="270" className="pv-line pv-line-strong" />
       {[196, 224, 252, 280, 308, 336, 364].map((x) => (
         <line key={x} x1={x} y1="270" x2={x - 6} y2="280" className="pv-line pv-line-faint" />

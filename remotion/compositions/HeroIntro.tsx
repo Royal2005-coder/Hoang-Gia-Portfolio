@@ -9,14 +9,14 @@ import {
   useVideoConfig,
 } from "remotion";
 
-const OBSIDIAN = "#101010";
-const PAPER = "#F5F3EF";
-const MUTED = "#858585";
-const ACCENT = "#B5CB79";
-const HAIRLINE = "rgba(216,213,207,0.22)";
+const BG = "#F8FAFC";
+const INK = "#0F172A";
+const MUTED = "#475569";
+const ACCENT = "#1D4ED8";
+const HAIRLINE = "rgba(15,23,42,0.14)";
 
 const displayFont = "var(--font-display), 'Space Grotesk', sans-serif";
-const bodyFont = "var(--font-body), 'Inter Tight', sans-serif";
+const bodyFont = "var(--font-body), 'Plus Jakarta Sans', sans-serif";
 
 const MaskedLine: React.FC<{
   text: string;
@@ -25,7 +25,7 @@ const MaskedLine: React.FC<{
   color?: string;
   letterSpacing?: string;
   fontWeight?: number;
-}> = ({ text, delay, fontSize, color = PAPER, letterSpacing = "-0.01em", fontWeight = 600 }) => {
+}> = ({ text, delay, fontSize, color = INK, letterSpacing = "-0.01em", fontWeight = 600 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const progress = spring({
@@ -35,7 +35,7 @@ const MaskedLine: React.FC<{
   });
   const y = interpolate(progress, [0, 1], [fontSize * 1.15, 0]);
   return (
-    <div style={{ overflow: "hidden", lineHeight: 1.02 }}>
+    <div style={{ overflow: "hidden", lineHeight: 1.08 }}>
       <div
         style={{
           transform: `translateY(${y}px)`,
@@ -53,7 +53,7 @@ const MaskedLine: React.FC<{
   );
 };
 
-/** A hairline with one accent packet travelling along it. */
+/** A hairline with one cobalt accent packet travelling along it. */
 const DataLine: React.FC<{ top: number; startFrame: number; duration: number; width: number }> = ({
   top,
   startFrame,
@@ -110,15 +110,13 @@ export const HeroIntro: React.FC = () => {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  // Fade out at the end so the loop restarts cleanly.
   const loopFade = interpolate(frame, [HERO_INTRO_DURATION - 18, HERO_INTRO_DURATION - 2], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: OBSIDIAN, opacity: loopFade }}>
-      {/* restrained data-flow lines */}
+    <AbsoluteFill style={{ backgroundColor: BG, opacity: loopFade }}>
       <DataLine top={150} startFrame={30} duration={150} width={width} />
       <DataLine top={900} startFrame={70} duration={150} width={width} />
 
@@ -144,7 +142,7 @@ export const HeroIntro: React.FC = () => {
             opacity: metaOpacity,
           }}
         >
-          PORTFOLIO — 2026
+          PORTFOLIO · 2026
         </div>
 
         <MaskedLine text="NGUYỄN TÔ" delay={10} fontSize={168} />
@@ -165,12 +163,12 @@ export const HeroIntro: React.FC = () => {
             fontFamily: bodyFont,
             fontSize: 34,
             letterSpacing: "0.18em",
-            color: PAPER,
+            color: INK,
             opacity: roleOpacity,
             transform: `translateY(${roleY}px)`,
           }}
         >
-          AI &amp; DATA ENGINEER — MLOPS &amp; DATA PLATFORMS
+          AI &amp; DATA ENGINEER · MLOPS &amp; DATA PLATFORMS
         </div>
 
         <div
@@ -182,7 +180,7 @@ export const HeroIntro: React.FC = () => {
             opacity: metaOpacity,
           }}
         >
-          Ho Chi Minh City · University of Economics and Law, VNU-HCM
+          University of Economics and Law, VNU-HCM
         </div>
       </div>
     </AbsoluteFill>

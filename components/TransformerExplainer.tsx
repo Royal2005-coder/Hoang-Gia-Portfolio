@@ -2,15 +2,12 @@
 
 import { useEffect, useRef } from "react";
 
-/* Transformer pipeline, illustrated in the portfolio's own visual language:
+/* Transformer pipeline, illustrated in the white studio visual language:
    a Text-to-SQL question is tokenised, embedded, attended to, pushed
-   through a feed-forward block and decoded into next-token probabilities.
-   Attention weights and probabilities are illustrative values for the
-   animation — not measurements from a live model. */
+   through a feed-forward block and decoded into next-token probabilities. */
 
 const TOKENS = ["top", "customers", "by", "revenue", "this", "quarter"];
 
-/* Illustrative attention weights, row = query token, column = key token. */
 const ATTENTION: number[][] = [
   [0.1, 0.52, 0.04, 0.18, 0.04, 0.12],
   [0.24, 0.08, 0.06, 0.4, 0.06, 0.16],
@@ -20,7 +17,6 @@ const ATTENTION: number[][] = [
   [0.08, 0.18, 0.06, 0.3, 0.3, 0.08],
 ];
 
-/* Query highlight order: revenue → customers → quarter → top. */
 const QUERY_ORDER = [3, 1, 5, 0];
 
 const OUTPUTS = [
@@ -36,7 +32,6 @@ const EMB_DIMS = 8;
 const MLP_NODES = 4;
 const LOOP = 14;
 
-/* Phase timing (seconds within the loop). */
 const PH = {
   tokens: { start: 0.2, dur: 0.55, stagger: 0.16 },
   emb: { start: 1.6, dur: 1.3, stagger: 0.12 },
@@ -46,11 +41,12 @@ const PH = {
   fadeOut: 13.2,
 };
 
-const PAPER = "#f5f3ef";
-const MUTED = "#858585";
-const ACCENT = "#b5cb79";
-const HAIRLINE = "rgba(216, 213, 207, 0.28)";
-const MONO = "ui-monospace, 'SF Mono', Menlo, monospace";
+const INK = "#0F172A";
+const MUTED = "#475569";
+const ACCENT = "#1D4ED8";
+const HAIRLINE = "rgba(15, 23, 42, 0.22)";
+const SURFACE = "#FFFFFF";
+const MONO = "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace";
 
 function clamp01(v: number): number {
   return Math.min(1, Math.max(0, v));
@@ -104,7 +100,6 @@ function computeLayout(
   const padX = Math.max(16, w * 0.045);
   const availW = w - padX * 2;
 
-  /* Fit the token row: shrink the mono font until every block fits. */
   let tokenFont = Math.min(15, Math.max(10, w * 0.02));
   let widths: number[] = [];
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -152,7 +147,7 @@ function computeLayout(
   return {
     padX,
     tokenFont,
-    labelFont: Math.min(11, Math.max(8, w * 0.014)),
+    labelFont: Math.min(12, Math.max(9, w * 0.015)),
     outFont: Math.min(12, Math.max(9, w * 0.016)),
     tokens,
     tokenTop,
@@ -210,14 +205,12 @@ function drawScene(
 ) {
   ctx.clearRect(0, 0, w, h);
 
-  /* Global fade so the loop restarts invisibly. */
   const fadeIn = staticQuery !== null ? 1 : easeOut(phase(t, 0, 0.4));
   const fadeOut = staticQuery !== null ? 1 : 1 - easeInOut(phase(t, PH.fadeOut, LOOP - PH.fadeOut));
   ctx.globalAlpha = Math.min(fadeIn, fadeOut);
 
   const { tokens, tokenTop, embTop, embH, mlp, out } = layout;
 
-  /* ---- Stage labels ---- */
   const tokLabelP = staticQuery !== null ? 1 : easeOut(phase(t, 0, 0.6));
   const attLabelP = staticQuery !== null ? 1 : easeOut(phase(t, PH.att.start - 0.3, 0.6));
   const embLabelP = staticQuery !== null ? 1 : easeOut(phase(t, PH.emb.start, 0.6));
@@ -230,9 +223,8 @@ function drawScene(
   drawLabel(ctx, "FEED-FORWARD", mlp.x1 - 34, mlp.labelY, layout.labelFont, mlpLabelP * 0.9);
   drawLabel(ctx, "NEXT-TOKEN PROBABILITIES", out.x, out.labelY, layout.labelFont, outLabelP * 0.9);
 
-  /* ---- Attention state for this frame ---- */
   let query = -1;
-  let queryLocal = 0; // progress inside the current query slot
+  let queryLocal = 0;
   if (staticQuery !== null) {
     query = staticQuery;
     queryLocal = 1;
@@ -243,7 +235,6 @@ function drawScene(
   }
   const attActive = query >= 0;
 
-  /* ---- Attention arcs (above the token row) ---- */
   if (attActive) {
     const drawP = staticQuery !== null ? 1 : easeOut(phase(queryLocal, 0, 0.35));
     const src = tokens[query];
@@ -261,15 +252,14 @@ function drawScene(
 
       ctx.save();
       ctx.globalAlpha *= drawP * (0.25 + weight * 1.1);
-      ctx.strokeStyle = strong ? ACCENT : PAPER;
-      ctx.lineWidth = 0.6 + weight * 3.2;
+      ctx.strokeStyle = strong ? ACCENT : INK;
+      ctx.lineWidth = 0.7 + weight * 3.0;
       ctx.beginPath();
       ctx.moveTo(p0.x, p0.y);
       ctx.quadraticCurveTo(c.x, c.y, p1.x, p1.y);
       ctx.stroke();
       ctx.restore();
 
-      /* Pulse travelling query → key along strong arcs. */
       if (strong && staticQuery === null) {
         const s = (queryLocal * 1.6 + j * 0.17) % 1;
         const pt = quadPoint(p0, c, p1, s);
@@ -277,13 +267,12 @@ function drawScene(
         ctx.globalAlpha *= drawP * 0.9;
         ctx.fillStyle = ACCENT;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 2.2, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, 2.4, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
     }
 
-    /* Query readout. */
     drawLabel(
       ctx,
       `query: ${TOKENS[query]}`,
@@ -295,7 +284,6 @@ function drawScene(
     );
   }
 
-  /* ---- Token blocks ---- */
   tokens.forEach((box, i) => {
     const p = staticQuery !== null ? 1 : easeOut(phase(t, PH.tokens.start + i * PH.tokens.stagger, PH.tokens.dur));
     if (p <= 0) return;
@@ -305,14 +293,14 @@ function drawScene(
 
     ctx.save();
     ctx.globalAlpha *= p;
-    ctx.fillStyle = isQuery ? "rgba(181, 203, 121, 0.16)" : "rgba(245, 243, 239, 0.05)";
+    ctx.fillStyle = isQuery ? "rgba(29, 78, 216, 0.10)" : "rgba(15, 23, 42, 0.03)";
     ctx.strokeStyle = isQuery || attended ? ACCENT : HAIRLINE;
-    ctx.lineWidth = isQuery ? 1.4 : 1;
+    ctx.lineWidth = isQuery ? 1.5 : 1;
     ctx.beginPath();
     ctx.rect(box.x, box.y + rise, box.w, box.h);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = isQuery ? ACCENT : PAPER;
+    ctx.fillStyle = isQuery ? ACCENT : INK;
     ctx.font = `${layout.tokenFont}px ${MONO}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -320,7 +308,6 @@ function drawScene(
     ctx.restore();
   });
 
-  /* ---- Embedding vectors ---- */
   tokens.forEach((box, i) => {
     const p = staticQuery !== null ? 1 : easeOut(phase(t, PH.emb.start + i * PH.emb.stagger, PH.emb.dur));
     if (p <= 0) return;
@@ -332,11 +319,10 @@ function drawScene(
       const bx = box.x + d * step + 1;
       ctx.save();
       ctx.globalAlpha *= 0.35 + v * 0.55;
-      ctx.fillStyle = v > 0.72 ? ACCENT : PAPER;
+      ctx.fillStyle = v > 0.72 ? ACCENT : INK;
       ctx.fillRect(bx, embTop + embH - bh, barW, bh);
       ctx.restore();
     }
-    /* Baseline under the vector. */
     ctx.save();
     ctx.globalAlpha *= p * 0.5;
     ctx.strokeStyle = HAIRLINE;
@@ -347,7 +333,6 @@ function drawScene(
     ctx.restore();
   });
 
-  /* ---- Flow connectors: embeddings → feed-forward ---- */
   const mlpP = staticQuery !== null ? 1 : phase(t, PH.mlp.start, PH.mlp.dur);
   if (mlpP > 0) {
     const busY = embTop + embH + 14;
@@ -356,7 +341,7 @@ function drawScene(
       if (lp <= 0) return;
       ctx.save();
       ctx.globalAlpha *= lp * 0.3;
-      ctx.strokeStyle = PAPER;
+      ctx.strokeStyle = INK;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(box.cx, embTop + embH + 2);
@@ -366,18 +351,17 @@ function drawScene(
       if (staticQuery === null) {
         const s = (mlpP * 1.4 + i * 0.13) % 1;
         ctx.save();
-        ctx.globalAlpha *= lp * 0.8;
+        ctx.globalAlpha *= lp * 0.85;
         ctx.fillStyle = ACCENT;
         ctx.beginPath();
-        ctx.arc(box.cx, embTop + embH + 2 + s * (busY - embTop - embH - 2), 1.8, 0, Math.PI * 2);
+        ctx.arc(box.cx, embTop + embH + 2 + s * (busY - embTop - embH - 2), 1.9, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
     });
-    /* Bus into the first MLP layer. */
     ctx.save();
     ctx.globalAlpha *= easeOut(mlpP) * 0.3;
-    ctx.strokeStyle = PAPER;
+    ctx.strokeStyle = INK;
     ctx.beginPath();
     ctx.moveTo(tokens[0].cx, busY);
     ctx.lineTo(tokens[tokens.length - 1].cx, busY);
@@ -387,16 +371,14 @@ function drawScene(
     ctx.restore();
   }
 
-  /* ---- Feed-forward block ---- */
   if (mlpP > 0) {
     const layer2P = staticQuery !== null ? 1 : easeOut(phase(t, PH.mlp.start + 0.7, 0.8));
-    /* Connections layer1 → layer2. */
     mlp.ys.forEach((y1, a) => {
       mlp.ys.forEach((y2, b) => {
         const wgt = 0.25 + rand(a * 13 + b * 29) * 0.75;
         ctx.save();
         ctx.globalAlpha *= layer2P * wgt * 0.28;
-        ctx.strokeStyle = PAPER;
+        ctx.strokeStyle = INK;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(mlp.x1, y1);
@@ -409,21 +391,21 @@ function drawScene(
           ctx.globalAlpha *= layer2P * 0.85;
           ctx.fillStyle = ACCENT;
           ctx.beginPath();
-          ctx.arc(mlp.x1 + (mlp.x2 - mlp.x1) * s, y1 + (y2 - y1) * s, 1.8, 0, Math.PI * 2);
+          ctx.arc(mlp.x1 + (mlp.x2 - mlp.x1) * s, y1 + (y2 - y1) * s, 1.9, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
       });
     });
-    /* Nodes. */
+
     const drawNodes = (x: number, p: number, offset: number) => {
       mlp.ys.forEach((y, i) => {
         const glow = staticQuery !== null ? 0.75 : 0.45 + 0.4 * Math.sin(t * 2.2 + i * 1.3 + offset);
         ctx.save();
         ctx.globalAlpha *= p;
-        ctx.fillStyle = "rgba(16, 16, 16, 0.9)";
+        ctx.fillStyle = SURFACE;
         ctx.strokeStyle = ACCENT;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.arc(x, y, 6, 0, Math.PI * 2);
         ctx.fill();
@@ -431,7 +413,7 @@ function drawScene(
         ctx.globalAlpha *= p * glow;
         ctx.fillStyle = ACCENT;
         ctx.beginPath();
-        ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+        ctx.arc(x, y, 2.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       });
@@ -439,11 +421,10 @@ function drawScene(
     drawNodes(mlp.x1, easeOut(mlpP), 0);
     drawNodes(mlp.x2, layer2P, 2.1);
 
-    /* Link from feed-forward to the output bars. */
     const midY = (mlp.ys[0] + mlp.ys[mlp.ys.length - 1]) / 2;
     ctx.save();
     ctx.globalAlpha *= layer2P * 0.3;
-    ctx.strokeStyle = PAPER;
+    ctx.strokeStyle = INK;
     ctx.beginPath();
     ctx.moveTo(mlp.x2 + 8, midY);
     ctx.lineTo(out.x - 14, midY);
@@ -451,7 +432,6 @@ function drawScene(
     ctx.restore();
   }
 
-  /* ---- Output probabilities ---- */
   const labelW = out.w * 0.34;
   const pctW = out.w * 0.14;
   const barX = out.x + labelW;
@@ -467,14 +447,12 @@ function drawScene(
     ctx.font = `${layout.outFont}px ${MONO}`;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = top ? ACCENT : PAPER;
+    ctx.fillStyle = top ? ACCENT : INK;
     ctx.fillText(o.token, out.x, y);
-    /* Track + fill. */
-    ctx.fillStyle = "rgba(245, 243, 239, 0.08)";
+    ctx.fillStyle = "rgba(15, 23, 42, 0.08)";
     ctx.fillRect(barX, y - out.rowH / 2, barMaxW, out.rowH);
-    ctx.fillStyle = top ? ACCENT : "rgba(245, 243, 239, 0.55)";
+    ctx.fillStyle = top ? ACCENT : "rgba(15, 23, 42, 0.38)";
     ctx.fillRect(barX, y - out.rowH / 2, barMaxW * o.p * p, out.rowH);
-    /* Percentage. */
     ctx.textAlign = "right";
     ctx.fillStyle = top ? ACCENT : MUTED;
     ctx.fillText(`${Math.round(o.p * 100 * p)}%`, out.x + out.w, y);
@@ -582,10 +560,9 @@ export function TransformerExplainer() {
         <canvas ref={canvasRef} aria-hidden="true" />
       </div>
       <figcaption className="transformer-caption">
-        Transformer pipeline, illustrated — how a Text-to-SQL model attends to a
-        question before it writes SQL. The mechanism behind the TLC semantic
-        layer above: 31 capabilities at 97.3% accuracy. Weights and
-        probabilities shown are illustrative, not live model output.
+        Transformer pipeline, illustrated: how a Text-to-SQL model attends to a
+        question before writing SQL. Mechanism behind the TLC semantic layer
+        above (31 capabilities at 97.3% accuracy).
       </figcaption>
     </figure>
   );

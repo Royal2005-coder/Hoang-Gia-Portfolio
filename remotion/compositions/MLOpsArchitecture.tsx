@@ -9,14 +9,15 @@ import {
   useVideoConfig,
 } from "remotion";
 
-const OBSIDIAN = "#101010";
-const PAPER = "#F5F3EF";
-const MUTED = "#858585";
-const ACCENT = "#B5CB79";
-const HAIRLINE = "rgba(216,213,207,0.28)";
+const BG = "#F8FAFC";
+const SURFACE = "#FFFFFF";
+const INK = "#0F172A";
+const MUTED = "#475569";
+const ACCENT = "#1D4ED8";
+const HAIRLINE = "rgba(15,23,42,0.16)";
 
 const displayFont = "var(--font-display), 'Space Grotesk', sans-serif";
-const bodyFont = "var(--font-body), 'Inter Tight', sans-serif";
+const bodyFont = "var(--font-body), 'Plus Jakarta Sans', sans-serif";
 
 export const MLOPS_DURATION = 300;
 
@@ -32,10 +33,10 @@ type NodeSpec = {
 
 const NODES: NodeSpec[] = [
   { id: "sources", label: "SOURCES", sub: "APIs · files · streams", x: 120, y: 470, delay: 18 },
-  { id: "bronze", label: "BRONZE", sub: "Raw ingest · Parquet", x: 470, y: 470, delay: 48 },
-  { id: "silver", label: "SILVER", sub: "dbt + DuckDB · tested", x: 830, y: 470, delay: 84 },
+  { id: "bronze", label: "BRONZE", sub: "Raw ingest · Iceberg", x: 470, y: 470, delay: 48 },
+  { id: "silver", label: "SILVER", sub: "dbt + Trino · tested", x: 830, y: 470, delay: 84 },
   { id: "gold", label: "GOLD", sub: "Marts · 0 data drift", x: 1190, y: 470, delay: 120 },
-  { id: "serve", label: "SERVE", sub: "Power BI · ML APIs", x: 1550, y: 470, delay: 156, accent: true },
+  { id: "serve", label: "SERVE", sub: "Superset · ML APIs", x: 1550, y: 470, delay: 156, accent: true },
 ];
 
 const NODE_W = 250;
@@ -54,8 +55,8 @@ const NodeBox: React.FC<{ node: NodeSpec }> = ({ node }) => {
         top: node.y,
         width: NODE_W,
         height: NODE_H,
-        border: `1px solid ${node.accent ? ACCENT : HAIRLINE}`,
-        background: "#161616",
+        border: `1.5px solid ${node.accent ? ACCENT : HAIRLINE}`,
+        background: node.accent ? ACCENT : SURFACE,
         opacity: p,
         transform: `scale(${scale})`,
         display: "flex",
@@ -71,17 +72,26 @@ const NodeBox: React.FC<{ node: NodeSpec }> = ({ node }) => {
           fontSize: 34,
           fontWeight: 600,
           letterSpacing: "0.06em",
-          color: node.accent ? ACCENT : PAPER,
+          color: node.accent ? "#FFFFFF" : INK,
         }}
       >
         {node.label}
       </div>
-      <div style={{ fontFamily: bodyFont, fontSize: 21, color: MUTED, marginTop: 8 }}>{node.sub}</div>
+      <div
+        style={{
+          fontFamily: bodyFont,
+          fontSize: 21,
+          color: node.accent ? "rgba(255,255,255,0.88)" : MUTED,
+          marginTop: 8,
+        }}
+      >
+        {node.sub}
+      </div>
     </div>
   );
 };
 
-/** Connector line between two nodes with a travelling packet. */
+/** Connector line between two nodes with a travelling cobalt packet. */
 const Connector: React.FC<{ from: NodeSpec; to: NodeSpec; start: number }> = ({ from, to, start }) => {
   const frame = useCurrentFrame();
   const x1 = from.x + NODE_W;
@@ -109,7 +119,7 @@ const Connector: React.FC<{ from: NodeSpec; to: NodeSpec; start: number }> = ({ 
           left: x1,
           top: y,
           width: (x2 - x1) * lineP,
-          height: 1,
+          height: 1.5,
           background: HAIRLINE,
         }}
       />
@@ -152,14 +162,15 @@ export const MLOpsArchitecture: React.FC = () => {
   const feedbackY = silver.y + NODE_H + 110;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: OBSIDIAN, opacity: loopFade }}>
+    <AbsoluteFill style={{ backgroundColor: BG, opacity: loopFade }}>
       <div style={{ position: "absolute", left: 120, top: 110, opacity: titleP }}>
         <div
           style={{
             fontFamily: bodyFont,
             fontSize: 24,
             letterSpacing: "0.34em",
-            color: MUTED,
+            color: ACCENT,
+            fontWeight: 600,
           }}
         >
           SYSTEM ARCHITECTURE
@@ -169,12 +180,12 @@ export const MLOpsArchitecture: React.FC = () => {
             fontFamily: displayFont,
             fontSize: 64,
             fontWeight: 600,
-            color: PAPER,
+            color: INK,
             marginTop: 18,
             letterSpacing: "-0.01em",
           }}
         >
-          Medallion data platform
+          Medallion lakehouse platform
         </div>
       </div>
 
@@ -185,7 +196,6 @@ export const MLOpsArchitecture: React.FC = () => {
         <NodeBox key={node.id} node={node} />
       ))}
 
-      {/* feedback loop: drift monitoring from Gold back to Silver */}
       <svg
         width={1920}
         height={1080}
@@ -195,14 +205,14 @@ export const MLOpsArchitecture: React.FC = () => {
           d={`M ${gold.x + NODE_W / 2} ${gold.y + NODE_H} L ${gold.x + NODE_W / 2} ${feedbackY} L ${silver.x + NODE_W / 2} ${feedbackY} L ${silver.x + NODE_W / 2} ${silver.y + NODE_H + 6}`}
           fill="none"
           stroke={ACCENT}
-          strokeWidth={1.5}
+          strokeWidth={1.8}
           strokeDasharray="6 6"
         />
         <path
           d={`M ${silver.x + NODE_W / 2 - 6} ${silver.y + NODE_H + 16} L ${silver.x + NODE_W / 2} ${silver.y + NODE_H + 4} L ${silver.x + NODE_W / 2 + 6} ${silver.y + NODE_H + 16}`}
           fill="none"
           stroke={ACCENT}
-          strokeWidth={1.5}
+          strokeWidth={1.8}
         />
       </svg>
       <div
@@ -212,6 +222,7 @@ export const MLOpsArchitecture: React.FC = () => {
           top: feedbackY - 14,
           fontFamily: bodyFont,
           fontSize: 21,
+          fontWeight: 600,
           color: ACCENT,
           opacity: feedbackP,
         }}

@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { scrollState, subscribeScroll } from "./SmoothScroll";
 
 /* Data spine: a vertical hairline at the left edge carrying the data
-   flow through every section. The fill tracks scroll progress and
-   gradients Bronze → Silver → Gold → Accent, in sync with the
+   flow through every section. The fill tracks Lenis/ScrollTrigger progress
+   and gradients Bronze -> Silver -> Gold -> Accent, in sync with the
    background stream; packets travel down continuously and section
    markers light up as the flow reaches them. */
 
@@ -35,7 +36,7 @@ function measure(): Marker[] {
     const el = document.getElementById(id);
     if (!el) continue;
     const rect = el.getBoundingClientRect();
-    const top = rect.top + window.scrollY;
+    const top = rect.top + scrollState.scrollY;
     const frac = clamp01((top + el.offsetHeight / 2 - vh / 2) / range);
     out.push({ id, frac });
   }
@@ -59,13 +60,8 @@ export function DataSpine() {
     window.addEventListener("load", apply);
     window.addEventListener("resize", apply);
 
-    let raf = 0;
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const vh = window.innerHeight;
-      const range = Math.max(1, document.documentElement.scrollHeight - vh);
-      const p = clamp01(window.scrollY / range);
+    const unsubscribe = subscribeScroll((state) => {
+      const p = clamp01(state.progress);
       if (fillRef.current) {
         fillRef.current.style.transform = `scaleY(${p})`;
       }
@@ -73,22 +69,13 @@ export function DataSpine() {
         const el = markerRefs.current[i];
         if (el) el.classList.toggle("active", p >= m.frac - 0.002);
       });
-    };
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        raf = requestAnimationFrame(update);
-      }
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    });
 
     return () => {
       window.clearTimeout(late);
-      cancelAnimationFrame(raf);
       window.removeEventListener("load", apply);
       window.removeEventListener("resize", apply);
-      window.removeEventListener("scroll", onScroll);
+      unsubscribe();
     };
   }, []);
 

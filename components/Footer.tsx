@@ -6,7 +6,7 @@ export function Footer() {
     <footer className="footer" id="contact" aria-labelledby="contact-heading">
       <div className="wrap">
         <Reveal>
-          <span className="section-kicker">06 — Contact</span>
+          <span className="section-kicker">Contact</span>
           <h2 className="footer-title" id="contact-heading">
             Let&apos;s build reliable
             <br />
@@ -15,6 +15,22 @@ export function Footer() {
           <div className="footer-actions">
             <a className="btn btn-solid" href={`mailto:${profile.email}`}>
               Email {profile.email}
+            </a>
+            <a
+              className="btn btn-ghost"
+              href={profile.cvDataEngineer}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Data Eng CV (PDF) <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              className="btn btn-ghost"
+              href={profile.cvMlops}
+              target="_blank"
+              rel="noreferrer"
+            >
+              MLOps CV (PDF) <span aria-hidden="true">↗</span>
             </a>
             <a className="btn btn-ghost" href={profile.linkedin} target="_blank" rel="noreferrer">
               LinkedIn <span aria-hidden="true">↗</span>

@@ -6,7 +6,7 @@ export function About() {
   return (
     <section className="section" id="about" aria-labelledby="about-heading">
       <div className="wrap">
-        <SectionHead number="08" kicker="About" title="About" headingId="about-heading" />
+        <SectionHead kicker="About" title="About" headingId="about-heading" />
 
         <Reveal className="about-grid">
           <div className="about-text">
@@ -25,7 +25,7 @@ export function About() {
             </div>
             <div>
               <dt>Focus</dt>
-              <dd>Data platforms · Text-to-SQL · MLOps on Kubernetes</dd>
+              <dd>Streaming lakehouses · Data contracts · MLOps on Kubernetes</dd>
             </div>
           </dl>
         </Reveal>

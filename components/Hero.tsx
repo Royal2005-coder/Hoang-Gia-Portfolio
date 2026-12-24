@@ -61,13 +61,12 @@ export function Hero() {
   return (
     <section className="hero" id="top" ref={ref} aria-labelledby="hero-heading">
       <div className="wrap hero-inner">
-        <div className="hero-meta" data-hero-fade>
-          <span>{profile.role}</span>
-          <span>{profile.location}</span>
-        </div>
-
         <div className="hero-grid">
           <div className="hero-copy">
+            <span className="hero-kicker" data-hero-fade>
+              {profile.role}
+            </span>
+
             <h1 className="hero-title" id="hero-heading">
               <span className="mask-line" data-hero-line>
                 <span>Engineering</span>
@@ -80,16 +79,21 @@ export function Hero() {
             </h1>
 
             <p className="hero-lead" data-hero-fade>
-              Data platforms, Text-to-SQL and production ML on Kubernetes — built by{" "}
-              {profile.name}, MIS student at the University of Economics and Law, VNU-HCM.
+              Streaming lakehouses, data contracts, Text-to-SQL, and Kubernetes ML platforms by{" "}
+              <strong>{profile.name}</strong>.
             </p>
 
             <div className="hero-actions" data-hero-fade>
               <a className="btn btn-solid" href="#work">
-                See selected work
+                See flagship work
               </a>
-              <a className="btn btn-ghost" href={profile.github} target="_blank" rel="noreferrer">
-                GitHub <span aria-hidden="true">↗</span>
+              <a
+                className="btn btn-ghost"
+                href={profile.cvDataEngineer}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Download CV <span aria-hidden="true">↗</span>
               </a>
             </div>
           </div>

@@ -10,10 +10,9 @@ export function Experience() {
     <section className="section" id="experience" aria-labelledby="experience-heading">
       <div className="wrap">
         <SectionHead
-          number="06"
           kicker="Experience"
           title="Experience"
-          lead="Four roles across a university AI lab, a commodities firm, a French remote team and a media studio."
+          lead="Four roles across a university AI lab, a commodities firm, a French remote team, and a media studio."
           headingId="experience-heading"
         />
 
@@ -31,7 +30,7 @@ export function Experience() {
                     component={TextToSQL}
                     durationInFrames={TEXTTOSQL_DURATION}
                     className="player-frame timeline-player"
-                    label="Text-to-SQL flow: natural-language question, semantic layer mapping, generated SQL, chart answer — 97.3% accuracy, 3.2s reporting"
+                    label="Text-to-SQL flow: natural-language question, semantic layer mapping, generated SQL, chart answer at 97.3% accuracy and 3.2s reporting"
                   />
                 )}
                 {role.transformer && <TransformerExplainer />}

@@ -9,33 +9,34 @@ import {
   useVideoConfig,
 } from "remotion";
 
-const OBSIDIAN = "#101010";
-const PAPER = "#F5F3EF";
-const MUTED = "#858585";
-const ACCENT = "#B5CB79";
-const HAIRLINE = "rgba(216,213,207,0.28)";
+const BG = "#F8FAFC";
+const SURFACE = "#FFFFFF";
+const TINT = "#F1F5F9";
+const INK = "#0F172A";
+const MUTED = "#475569";
+const ACCENT = "#1D4ED8";
+const HAIRLINE = "rgba(15,23,42,0.16)";
 
 const displayFont = "var(--font-display), 'Space Grotesk', sans-serif";
-const bodyFont = "var(--font-body), 'Inter Tight', sans-serif";
+const bodyFont = "var(--font-body), 'Plus Jakarta Sans', sans-serif";
 
 export const VELURA_DURATION = 240;
 
 type Beat = {
-  index: string;
+  tag: string;
   title: string;
   line: string;
   start: number;
 };
 
 const BEATS: Beat[] = [
-  { index: "01", title: "AI Stylist", line: "Outfit recommendations from a single photo", start: 8 },
-  { index: "02", title: "RAG Semantic Search", line: "pgvector retrieval over the live catalogue", start: 88 },
-  { index: "03", title: "Virtual Try-On", line: "See the garment before it ships", start: 168 },
+  { tag: "CAPABILITY · STYLIST", title: "AI Stylist", line: "Outfit recommendations from a single photo", start: 8 },
+  { tag: "CAPABILITY · RETRIEVAL", title: "RAG Semantic Search", line: "pgvector retrieval over the live catalogue", start: 88 },
+  { tag: "CAPABILITY · VISION", title: "Virtual Try-On", line: "See the garment before it ships", start: 168 },
 ];
 
 const BEAT_LEN = 80;
 
-/** Abstract storefront frame: hairline panels, no imagery. */
 const UiFrame: React.FC<{ beat: number; progress: number }> = ({ beat, progress }) => {
   const rows = [0, 1, 2];
   return (
@@ -44,7 +45,7 @@ const UiFrame: React.FC<{ beat: number; progress: number }> = ({ beat, progress 
         width: 760,
         height: 560,
         border: `1px solid ${HAIRLINE}`,
-        background: "#141414",
+        background: SURFACE,
         padding: 36,
         boxSizing: "border-box",
         display: "flex",
@@ -53,7 +54,7 @@ const UiFrame: React.FC<{ beat: number; progress: number }> = ({ beat, progress 
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ fontFamily: displayFont, fontSize: 26, letterSpacing: "0.22em", color: PAPER }}>
+        <div style={{ fontFamily: displayFont, fontSize: 26, letterSpacing: "0.22em", color: INK, fontWeight: 600 }}>
           VELURA
         </div>
         <div style={{ display: "flex", gap: 10 }}>
@@ -77,8 +78,8 @@ const UiFrame: React.FC<{ beat: number; progress: number }> = ({ beat, progress 
               key={i}
               style={{
                 flex: 1,
-                border: `1px solid ${HAIRLINE}`,
-                background: i === 1 ? "#1d1d1d" : "transparent",
+                border: `1px solid ${i === 1 ? ACCENT : HAIRLINE}`,
+                background: i === 1 ? TINT : "transparent",
                 transform: `translateY(${interpolate(progress, [0, 1], [26, 0]) * (i + 1) * 0.4}px)`,
               }}
             />
@@ -90,7 +91,7 @@ const UiFrame: React.FC<{ beat: number; progress: number }> = ({ beat, progress 
         <div style={{ display: "flex", flexDirection: "column", gap: 18, flex: 1 }}>
           <div
             style={{
-              border: `1px solid ${ACCENT}`,
+              border: `1.5px solid ${ACCENT}`,
               height: 64,
               display: "flex",
               alignItems: "center",
@@ -98,16 +99,18 @@ const UiFrame: React.FC<{ beat: number; progress: number }> = ({ beat, progress 
               fontFamily: bodyFont,
               fontSize: 22,
               color: MUTED,
+              background: TINT,
             }}
           >
-            “linen shirt for a summer wedding…”
+            “linen shirt for a summer wedding...”
           </div>
           {rows.map((i) => (
             <div
               key={i}
               style={{
                 height: 44,
-                background: "#1d1d1d",
+                background: TINT,
+                border: `1px solid ${HAIRLINE}`,
                 width: `${interpolate(progress, [0, 1], [30, 100 - i * 18])}%`,
               }}
             />
@@ -117,7 +120,7 @@ const UiFrame: React.FC<{ beat: number; progress: number }> = ({ beat, progress 
 
       {beat === 2 && (
         <div style={{ display: "flex", gap: 20, flex: 1 }}>
-          <div style={{ flex: 1, border: `1px solid ${HAIRLINE}`, position: "relative" }}>
+          <div style={{ flex: 1, border: `1px solid ${HAIRLINE}`, background: TINT, position: "relative" }}>
             <div
               style={{
                 position: "absolute",
@@ -126,14 +129,14 @@ const UiFrame: React.FC<{ beat: number; progress: number }> = ({ beat, progress 
                 width: 150,
                 height: 300,
                 transform: `translate(-50%, -50%) scale(${interpolate(progress, [0, 1], [0.9, 1])})`,
-                border: `1px solid ${ACCENT}`,
+                border: `2px solid ${ACCENT}`,
                 borderRadius: 75,
               }}
             />
           </div>
           <div style={{ width: 200, display: "flex", flexDirection: "column", gap: 16 }}>
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} style={{ height: 62, border: `1px solid ${HAIRLINE}` }} />
+              <div key={i} style={{ height: 62, border: `1px solid ${HAIRLINE}`, background: TINT }} />
             ))}
           </div>
         </div>
@@ -178,13 +181,14 @@ const BeatScene: React.FC<{ beat: Beat; beatIndex: number }> = ({ beat, beatInde
         <div
           style={{
             fontFamily: bodyFont,
-            fontSize: 26,
-            letterSpacing: "0.3em",
+            fontSize: 24,
+            letterSpacing: "0.26em",
             color: ACCENT,
+            fontWeight: 600,
             transform: `translateY(${titleY}px)`,
           }}
         >
-          {beat.index} / 03
+          {beat.tag}
         </div>
         <div style={{ overflow: "hidden", marginTop: 26 }}>
           <div
@@ -192,8 +196,8 @@ const BeatScene: React.FC<{ beat: Beat; beatIndex: number }> = ({ beat, beatInde
               fontFamily: displayFont,
               fontSize: 92,
               fontWeight: 600,
-              lineHeight: 1.04,
-              color: PAPER,
+              lineHeight: 1.08,
+              color: INK,
               transform: `translateY(${titleY}px)`,
             }}
           >
@@ -234,7 +238,7 @@ export const VeluraShowreel: React.FC = () => {
   });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: OBSIDIAN, opacity: loopFade }}>
+    <AbsoluteFill style={{ backgroundColor: BG, opacity: loopFade }}>
       <div
         style={{
           position: "absolute",
@@ -244,12 +248,13 @@ export const VeluraShowreel: React.FC = () => {
           fontSize: 24,
           letterSpacing: "0.34em",
           color: MUTED,
+          fontWeight: 600,
         }}
       >
-        VELURA — AI FASHION E-COMMERCE
+        VELURA · AI FASHION E-COMMERCE
       </div>
       {BEATS.map((beat, i) => (
-        <BeatScene key={beat.index} beat={beat} beatIndex={i} />
+        <BeatScene key={beat.tag} beat={beat} beatIndex={i} />
       ))}
     </AbsoluteFill>
   );

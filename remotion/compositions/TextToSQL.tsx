@@ -9,16 +9,18 @@ import {
   useVideoConfig,
 } from "remotion";
 
-const OBSIDIAN = "#101010";
-const PANEL = "#161616";
-const PAPER = "#F5F3EF";
-const MUTED = "#858585";
-const ACCENT = "#B5CB79";
-const HAIRLINE = "rgba(216,213,207,0.28)";
+const BG = "#F8FAFC";
+const PANEL = "#FFFFFF";
+const TRACK = "#E2E8F0";
+const INK = "#0F172A";
+const MUTED = "#475569";
+const ACCENT = "#1D4ED8";
+const ON_ACCENT = "#FFFFFF";
+const HAIRLINE = "rgba(15,23,42,0.16)";
 
 const displayFont = "var(--font-display), 'Space Grotesk', sans-serif";
-const bodyFont = "var(--font-body), 'Inter Tight', sans-serif";
-const monoFont = "ui-monospace, 'SF Mono', Menlo, monospace";
+const bodyFont = "var(--font-body), 'Plus Jakarta Sans', sans-serif";
+const monoFont = "var(--font-mono), 'JetBrains Mono', ui-monospace, monospace";
 
 export const TEXTTOSQL_DURATION = 330;
 
@@ -79,6 +81,7 @@ const Panel: React.FC<{
           letterSpacing: "0.24em",
           color: MUTED,
           marginBottom: 22,
+          fontWeight: 600,
         }}
       >
         {title}
@@ -148,7 +151,7 @@ export const TextToSQL: React.FC = () => {
   });
 
   return (
-    <AbsoluteFill style={{ background: OBSIDIAN }}>
+    <AbsoluteFill style={{ background: BG }}>
       <div
         style={{
           position: "absolute",
@@ -158,14 +161,14 @@ export const TextToSQL: React.FC = () => {
           fontSize: 21,
           letterSpacing: "0.28em",
           color: ACCENT,
+          fontWeight: 600,
         }}
       >
         TEXT-TO-SQL · SEMANTIC LAYER
       </div>
 
-      {/* Question + tokens */}
-      <Panel x={96} y={150} w={760} h={300} delay={4} title="01 · QUESTION">
-        <div style={{ fontFamily: displayFont, fontSize: 40, lineHeight: 1.3, color: PAPER, minHeight: 104 }}>
+      <Panel x={96} y={150} w={760} h={300} delay={4} title="STAGE 01 · QUESTION">
+        <div style={{ fontFamily: displayFont, fontSize: 40, lineHeight: 1.3, color: INK, minHeight: 104 }}>
           “{QUESTION.slice(0, typed)}
           <span style={{ color: ACCENT }}>{frame % 30 < 15 ? "▍" : ""}</span>”
         </div>
@@ -177,8 +180,10 @@ export const TextToSQL: React.FC = () => {
                 fontFamily: monoFont,
                 fontSize: 21,
                 padding: "8px 16px",
-                border: `1px solid ${ACCENT}`,
+                border: `1.5px solid ${ACCENT}`,
+                background: "rgba(29,78,216,0.06)",
                 color: ACCENT,
+                fontWeight: 600,
                 opacity: tokenP(i),
                 transform: `translateY(${interpolate(tokenP(i), [0, 1], [10, 0])}px)`,
               }}
@@ -191,8 +196,7 @@ export const TextToSQL: React.FC = () => {
 
       <Arrow x={880} y={292} delay={140} />
 
-      {/* Semantic layer */}
-      <Panel x={960} y={150} w={864} h={300} delay={128} title="02 · SEMANTIC LAYER — 31 CAPABILITIES">
+      <Panel x={960} y={150} w={864} h={300} delay={128} title="STAGE 02 · SEMANTIC LAYER · 31 CAPABILITIES">
         {MAPPINGS.map((m, i) => {
           const p = interpolate(frame, [146 + i * 14, 156 + i * 14], [0, 1], {
             extrapolateLeft: "clamp",
@@ -211,7 +215,7 @@ export const TextToSQL: React.FC = () => {
                 opacity: p,
               }}
             >
-              <span style={{ color: PAPER, minWidth: 190 }}>{m.from}</span>
+              <span style={{ color: INK, minWidth: 190, fontWeight: 600 }}>{m.from}</span>
               <span style={{ color: ACCENT }}>→</span>
               <span style={{ color: MUTED }}>{m.to}</span>
             </div>
@@ -222,8 +226,7 @@ export const TextToSQL: React.FC = () => {
         </div>
       </Panel>
 
-      {/* SQL */}
-      <Panel x={96} y={510} w={980} h={430} delay={164} title="03 · GENERATED SQL">
+      <Panel x={96} y={510} w={980} h={430} delay={164} title="STAGE 03 · GENERATED SQL">
         {SQL_LINES.map((line, i) => (
           <div
             key={line}
@@ -231,7 +234,8 @@ export const TextToSQL: React.FC = () => {
               fontFamily: monoFont,
               fontSize: 27,
               lineHeight: 1.55,
-              color: i === 0 ? PAPER : "#c9c9c9",
+              color: i === 0 ? ACCENT : INK,
+              fontWeight: i === 0 ? 600 : 400,
               opacity: sqlP(i),
               whiteSpace: "pre",
             }}
@@ -243,8 +247,7 @@ export const TextToSQL: React.FC = () => {
 
       <Arrow x={1100} y={715} delay={240} />
 
-      {/* Result */}
-      <Panel x={1180} y={510} w={644} h={430} delay={236} title="04 · ANSWER">
+      <Panel x={1180} y={510} w={644} h={430} delay={236} title="STAGE 04 · ANSWER">
         {BARS.map((bar, i) => {
           const p = interpolate(frame, [248 + i * 8, 268 + i * 8], [0, 1], {
             extrapolateLeft: "clamp",
@@ -253,13 +256,13 @@ export const TextToSQL: React.FC = () => {
           return (
             <div key={bar.label} style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 24 }}>
               <span style={{ fontFamily: monoFont, fontSize: 22, color: MUTED, width: 86 }}>{bar.label}</span>
-              <div style={{ flex: 1, height: 26, background: "#222222", position: "relative" }}>
+              <div style={{ flex: 1, height: 26, background: TRACK, position: "relative" }}>
                 <div
                   style={{
                     position: "absolute",
                     inset: 0,
                     width: `${bar.value * p * 100}%`,
-                    background: i === 0 ? ACCENT : "#6f7d5c",
+                    background: i === 0 ? ACCENT : "#64748B",
                   }}
                 />
               </div>
@@ -272,7 +275,7 @@ export const TextToSQL: React.FC = () => {
               fontFamily: displayFont,
               fontSize: 30,
               fontWeight: 600,
-              color: OBSIDIAN,
+              color: ON_ACCENT,
               background: ACCENT,
               padding: "10px 20px",
             }}
@@ -284,8 +287,9 @@ export const TextToSQL: React.FC = () => {
               fontFamily: displayFont,
               fontSize: 30,
               fontWeight: 600,
-              color: PAPER,
-              border: `1px solid ${HAIRLINE}`,
+              color: INK,
+              border: `1.5px solid ${HAIRLINE}`,
+              background: BG,
               padding: "10px 20px",
             }}
           >

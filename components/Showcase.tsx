@@ -27,8 +27,8 @@ function VideoCard({ video, index }: { video: ShowcaseVideo; index: number }) {
           preload="metadata"
           playsInline
           onPlay={() => setStarted(true)}
-          onPause={() => setStarted(false)}
-          aria-label={`${video.title} — ${video.detail}`}
+          onEnded={() => setStarted(false)}
+          aria-label={`${video.title}: ${video.detail}`}
         />
         {!started && (
           <button
@@ -66,10 +66,9 @@ export function Showcase() {
     <section className="section" id="showcase" aria-labelledby="showcase-heading">
       <div className="wrap">
         <SectionHead
-          number="01"
           kicker="Showcase"
           title="Real systems, running live"
-          lead="Screen recordings of the deployed systems — not mockups. What you see is what runs in production."
+          lead="Screen recordings of deployed production systems, not mockups. What you see runs live in production."
           headingId="showcase-heading"
         />
         <div className="showcase-grid">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter_Tight, Space_Grotesk } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Nav } from "@/components/Nav";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -12,27 +12,36 @@ const spaceGrotesk = Space_Grotesk({
   weight: ["400", "500", "600", "700"],
 });
 
-const interTight = Inter_Tight({
+const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-body",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-mono",
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "Nguyễn Tô Hoàng Gia — AI & Data Engineer",
+  title: "Nguyễn Tô Hoàng Gia | AI & Data Platform Engineer",
   description:
-    "Portfolio of Nguyễn Tô Hoàng Gia, AI & Data Engineer working on MLOps and data platforms: Medallion warehouses, Text-to-SQL, and production ML on Kubernetes.",
+    "Portfolio of Nguyễn Tô Hoàng Gia, AI & Data Engineer building streaming lakehouses, data contracts, Text-to-SQL semantic layers, and Kubernetes MLOps platforms.",
   openGraph: {
-    title: "Nguyễn Tô Hoàng Gia — AI & Data Engineer",
+    title: "Nguyễn Tô Hoàng Gia | AI & Data Platform Engineer",
     description:
-      "Data platforms, Text-to-SQL and production ML on Kubernetes. 3M+ records, 97.3% Text-to-SQL accuracy, 99.5% availability.",
+      "Streaming lakehouses, 39 Zero-PII schema contracts, 24 dbt Gold models, 97.3% Text-to-SQL accuracy, and Kubernetes MLOps platforms.",
     type: "website",
   },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${interTight.variable}`}>
+    <html
+      lang="en"
+      className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+    >
       <body>
         <BackgroundStream />
         <a className="skip-link" href="#work">
